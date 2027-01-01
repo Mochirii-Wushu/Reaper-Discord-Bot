@@ -22,19 +22,25 @@ const requireText = (text, pattern, message) => {
 
 requireText(dockerfile, /^ARG BUN_IMAGE="oven\/bun:1\.3\.14-distroless@sha256:[0-9a-f]{64}"$/m, "Builder image must be versioned, distroless, and digest-pinned.");
 requireText(dockerfile, /^ARG NODE_IMAGE="gcr\.io\/distroless\/nodejs22-debian13:nonroot@sha256:[0-9a-f]{64}"$/m, "Runtime image must be supported, distroless, nonroot, and digest-pinned.");
-requireText(dockerfile, /^ARG LIBRARY_IMAGE="ubuntu:24\.04@sha256:[0-9a-f]{64}"$/m, "Noble extractor must be pinned.");
+requireText(dockerfile, /^ARG LIBRARY_IMAGE="registry\.access\.redhat\.com\/hi\/nodejs:22\.24\.0@sha256:[0-9a-f]{64}"$/m, "Red Hat library source must be pinned.");
+requireText(dockerfile, /^ARG RPM_METADATA_IMAGE="registry\.access\.redhat\.com\/ubi10\/ubi:10\.3@sha256:[0-9a-f]{64}"$/m, "RPM metadata tool must be pinned.");
 requireText(dockerfile, /^FROM scratch AS runtime$/m, "Runtime must start empty.");
-if (contract.build?.libraryExtractor !== dockerfile.match(/^ARG LIBRARY_IMAGE="([^"]+)"$/m)?.[1]
-    || contract.build?.platforms?.join() !== "linux/amd64") errors.push("Library extractor or ABI drifted.");
+if (contract.build?.libraryExtractor !== dockerfile.match(/^ARG RPM_METADATA_IMAGE="([^"]+)"$/m)?.[1] || contract.build?.runtimeLibrarySource !== dockerfile.match(/^ARG LIBRARY_IMAGE="([^"]+)"$/m)?.[1] || contract.build?.platforms?.join() !== "linux/amd64") errors.push("Library source, metadata extractor or ABI drifted.");
 const lines = new Set(dockerfile.split(/\r?\n/));
-const packages = Object.entries(contract.build.runtimeLibraries);
-if (packages.length !== 3 || dockerfile.match(/^ADD /gm)?.length !== packages.length) errors.push("Unexpected runtime packages.");
-for (const [name, { version, sha256 }] of packages) {
-  const path = name === "libc6" ? "glibc" : "gcc-14";
-  const url = `https://security.ubuntu.com/ubuntu/pool/main/g/${path}/${name}_${version}_amd64.deb`;
-  if (!/^[0-9a-f]{64}$/.test(sha256) || !lines.has(`ADD --checksum=sha256:${sha256} ${url} /${name}.deb`)
-      || !lines.has(`COPY --from=libraries /packages/${name}/DEBIAN/control /var/lib/dpkg/status.d/${name}`)) errors.push(`Unverified runtime library ${name}.`);
-}
+const runtimeCopies = dockerfile.split("FROM scratch AS runtime")[1]?.match(/^COPY --from=(?:libraries|metadata) .+$/gm) ?? [];
+const expectedRuntimeCopies = [
+  "COPY --from=libraries /etc/os-release /etc/os-release",
+  "COPY --from=libraries /usr/lib64/ld-linux-x86-64.so.2 /usr/lib64/libc.so.6 /usr/lib64/libm.so.6 /usr/lib64/libdl.so.2 /usr/lib64/libpthread.so.0 /lib64/",
+  "COPY --from=libraries /usr/lib64/libgcc_s-16-20261029.so.1 /lib64/libgcc_s.so.1",
+  "COPY --from=libraries /usr/lib64/libstdc++.so.6.0.36 /lib64/libstdc++.so.6",
+  "COPY --from=metadata /metadata/rpmdb.sqlite /usr/lib/sysimage/rpm/rpmdb.sqlite",
+  "COPY --from=metadata /usr/share/licenses/glibc/COPYING /usr/share/licenses/glibc/COPYING.LIB /usr/share/licenses/glibc/",
+  "COPY --from=metadata /usr/share/licenses/libgcc/COPYING /usr/share/licenses/libgcc/COPYING3 /usr/share/licenses/libgcc/COPYING3.LIB /usr/share/licenses/libgcc/COPYING.RUNTIME /usr/share/licenses/libgcc/",
+];
+if (JSON.stringify(runtimeCopies) !== JSON.stringify(expectedRuntimeCopies)) errors.push("Only reviewed files and source package headers may be copied to runtime.");
+if (!lines.has("COPY --from=libraries /usr/lib/sysimage/rpm/rpmdb.sqlite /metadata/rpmdb.sqlite") || !dockerfile.includes("'--justdb','--nodeps','--noscripts','--notriggers'") || !dockerfile.includes("c.execute('VACUUM')")) errors.push("RPM metadata pruning must not install packages or run scripts.");
+if (JSON.stringify(Object.keys(contract.build.runtimeLibraries)) !== JSON.stringify(["glibc", "libgcc", "libstdc++"]) || Object.values(contract.build.runtimeLibraries).flatMap(pkg => Object.values(pkg.files)).length !== 7 || Object.values(contract.build.runtimeLibraries).flatMap(pkg => Object.values(pkg.files)).some(hash => !/^[0-9a-f]{64}$/.test(hash))) errors.push("Unexpected runtime component inventory.");
+if (dockerfile.match(/^ADD /gm)?.length !== 2 || dockerfile.match(/^ADD --chmod=0444 --checksum=sha256:[0-9a-f]{64} https:\/\/raw\.githubusercontent\.com\/gnutools\//gm)?.length !== 2) errors.push("Only reviewed checksum-pinned license text downloads are allowed.");
 requireText(dockerfile, /^# syntax=docker\/dockerfile:1\.18@sha256:[0-9a-f]{64}$/m, "Dockerfile frontend must be versioned and digest-pinned.");
 requireText(dockerfile, /^RUN \["\/usr\/local\/bin\/bun", "install", "--frozen-lockfile", "--production", "--ignore-scripts"\]$/m, "Production dependencies must use the frozen lockfile without lifecycle scripts.");
 requireText(dockerfile, /^RUN \["\/usr\/local\/bin\/bun", "node_modules\/typescript\/bin\/tsc", "-p", "tsconfig\.build\.json"\]$/m, "The distroless builder must invoke TypeScript directly without a package-script shell.");

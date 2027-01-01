@@ -17,7 +17,7 @@
   "bundleMaximumAgeMinutes": 60,
   "tagFormat": "sha-<commit>-run-<run-id>-attempt-<attempt>",
   "skopeoImage": "quay.io/skopeo/stable:v1.22.3-immutable@sha256:c0ee1f4edca5c01cb8d5611124f92f3cc47196ecab68aee5d0f90834e00574d5",
-  "workflowSha256": "5a64914ee77ba41adce070d4671cc08aea7f254fc94232e00c0ce475ab0c28f4",
+  "workflowSha256": "44eeca710701894cc2915ffd63ac9150b820e17aa306f31c0c9a5d55ecbc5746",
   "stepSha256": {
     "build": [
       "bc7cf75fe6d8cb3684dec051722dc0ed37afa4ec4dd2e3402ba0c61114fc7b87",
@@ -30,7 +30,7 @@
       "e2a64e838ca9e4933a8a92f94d29faffcae59c00fbdf3556d1761f439555e542",
       "f2ed29d4e994302d396306f97a1ce2742a1f2d70a99b31433f0fe63b2f4e41ad",
       "b9963119b3cd3af667cd25606dfa118cb558565cc9d9578924e3dba97482822f",
-      "39d868c8cd9ef8ef954253adeb9eacb4b0b7e4efee0a41619394b18a3bf88962",
+      "af711b0eebb0fa17c3b8d6b55974810f8d267602bd4f41de2d7f29bd5addbc03",
       "27fd346ba6dd0c0ddf3b1bf7b41d93910af1e56b43fefef537f91fe3cf11116e",
       "df209f743a5081d4ff5a4cdb6f78114d9f79d7ff1f7f99ad3800430d02e84092",
       "25f8f6d735bb38bb5aa08555858401eb97e3f7aa0910b07a90d145c15da62f08",

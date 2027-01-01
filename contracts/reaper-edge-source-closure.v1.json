@@ -7,9 +7,9 @@
   "selfPath": "contracts/reaper-edge-source-closure.v1.json",
   "selfExcludedFromClosure": true,
   "framing": "rows ASCII-sorted by path; each row is status + NUL + path + NUL + mode + NUL + Git blob + NUL + lowercase SHA256(blob bytes) + LF",
-  "fileCount": 168,
-  "byteCount": 25965,
-  "sha256": "7ddc6e05cf6e05150bd169eca2f81f92671943c01d7db94c0ff57da8389f05fd",
+  "fileCount": 171,
+  "byteCount": 26406,
+  "sha256": "6a092585f8470ca4450d40723d95cf888c6d17e53abf924e54c473b256707509",
   "entries": [
     {
       "status": "A",
@@ -31,25 +31,25 @@
       "status": "A",
       "path": ".gitattributes",
       "mode": "100644",
-      "blob": "4846691caa48f651422885e1000fc2ea7d6fdc1c",
-      "sha256": "f09216b065eb2747f31869c46a757e69877c89ed385bc533ab82dd3cbbae16f1",
-      "byteCount": 91
+      "blob": "230a63178925497e96e727060e7fdf2b7f3e63f0",
+      "sha256": "a18c4e15718e03e5b4a72e3e6cd2553b6d1e11a3ca050269c22486d63a58085e",
+      "byteCount": 165
     },
     {
       "status": "M",
       "path": ".github/workflows/ci.yml",
       "mode": "100644",
-      "blob": "9da449bcdd76e4b5839fb41e665c007b2ef2ebf1",
-      "sha256": "aae19b1c097fe594db1e0e9884163950d66410eb14a6513fa51870284b99d7dc",
-      "byteCount": 6968
+      "blob": "47b2c9a2ff33c3f787c5aaa24e4a7f7d87f8ed50",
+      "sha256": "0643bc9ef6d9cf771cbd8a34a2342a39cabb2fb00d22c25d43ccdc5036527b5d",
+      "byteCount": 7210
     },
     {
       "status": "A",
       "path": ".github/workflows/gateway-image.yml",
       "mode": "100644",
-      "blob": "cce5786736918260680b5634a752f2b28589e84d",
-      "sha256": "5a64914ee77ba41adce070d4671cc08aea7f254fc94232e00c0ce475ab0c28f4",
-      "byteCount": 15962
+      "blob": "7e93795418e502043c50e58a09044ce2168c0fd5",
+      "sha256": "44eeca710701894cc2915ffd63ac9150b820e17aa306f31c0c9a5d55ecbc5746",
+      "byteCount": 15655
     },
     {
       "status": "M",
@@ -71,9 +71,9 @@
       "status": "A",
       "path": "Dockerfile",
       "mode": "100644",
-      "blob": "45de026b422e25273b7f0521669a7dd70b76e5e7",
-      "sha256": "e44f45aaad0dbafac3728ba9ee552bd44daad44cad369bbc6cafdddc09d6d960",
-      "byteCount": 5052
+      "blob": "76867b8d340546e281ae2865a0f02e4b414891da",
+      "sha256": "976ea28e410e7433d39522cb984d875bfcae26538c35810fafc53e858c1f1063",
+      "byteCount": 5493
     },
     {
       "status": "M",
@@ -151,8 +151,8 @@
       "status": "A",
       "path": "contracts/gateway-image-publication.v1.json",
       "mode": "100644",
-      "blob": "65fd67b2ca12d2e7b5b591b4383e1adffa4907b7",
-      "sha256": "01dfedc759f5f05d8c7aa0145921689024d6fd303676cfa4ae54d0eb029eda3f",
+      "blob": "d90009f4b89ef746ee07e1a3a8f52f6edb4e27fc",
+      "sha256": "b21077f41e1fd72d3d0e615b5037503441d939d76541fb9d6a311bd039e31c9f",
       "byteCount": 3197
     },
     {
@@ -295,9 +295,9 @@
       "status": "A",
       "path": "docs/operations/GATEWAY-ARTIFACT.md",
       "mode": "100644",
-      "blob": "f4944b58532b64ae5a4b838980d9e8b3c2b3caff",
-      "sha256": "8e927050e5da68297bb7030667167bab17c6b2ec949496f92f0f775a6dc045ee",
-      "byteCount": 12630
+      "blob": "6450aac81dce698adb1b62ac145bb001d005565c",
+      "sha256": "9e1e1aac7aa3cf761c3dca560d19997e7fee2b205756498da9943ade2edda620",
+      "byteCount": 15328
     },
     {
       "status": "A",
@@ -311,9 +311,9 @@
       "status": "A",
       "path": "docs/operations/gateway-artifact.v1.json",
       "mode": "100644",
-      "blob": "c20b9876f74514f4883eeb728317db85a58598bc",
-      "sha256": "194e25689a284cff6cb03c75014e3f28f2683e17fbc0125d0bfb365366920fff",
-      "byteCount": 3482
+      "blob": "32d354dd90650e65fa3a50e998619f962f7f13d9",
+      "sha256": "ea970cda66d0145c810397efc2017ca77a9100cbcb08079d21052693ae871218",
+      "byteCount": 5462
     },
     {
       "status": "A",
@@ -375,17 +375,17 @@
       "status": "A",
       "path": "scripts/check-built-container.mjs",
       "mode": "100644",
-      "blob": "504b94c1f5dbe45627ab823d91b8c6d101f12b3f",
-      "sha256": "18929724684ab0d02aa317adc53477a3f7735be234d1dd6cacc4ec2ebad007c9",
-      "byteCount": 5358
+      "blob": "179fb1f470b405bfd0d28fd03ec1e7805e566dc8",
+      "sha256": "c5417ccf240bb40fd7ef04d40c833670cc1049ec633657feaf44dbda6cb89380",
+      "byteCount": 6035
     },
     {
       "status": "A",
       "path": "scripts/check-container-contract.mjs",
       "mode": "100644",
-      "blob": "ff39fdec63eee31fa15a5b4777bce7fe8474c517",
-      "sha256": "2419cf7cc702f9b1602ebbaa4f06caa34fc2494b139355bd01bed024cf1b8909",
-      "byteCount": 10522
+      "blob": "e7b7b5f22af3a4a8fb833fa5bdd4a69a85585747",
+      "sha256": "1004e119d36b7d861a7cdd5ae21352a233350cd0d0b0fab58c31e766bbe9e9c7",
+      "byteCount": 12281
     },
     {
       "status": "M",
@@ -407,8 +407,8 @@
       "status": "A",
       "path": "scripts/check-gateway-image.ts",
       "mode": "100644",
-      "blob": "1f229726218fa146bf14b7f107c22ea0d9e2dd2f",
-      "sha256": "aab1b5cbcef96727c4a09515444e6d82e116dd78eb6c6c4dbaf728b986cd80d1",
+      "blob": "9a1d99ba7137282243091ecbe877692bb4828cbb",
+      "sha256": "ed543fb329f2d9a15ee91d7d9cbc45ceafdf449dedffbf8f43d14f7f830d9522",
       "byteCount": 9135
     },
     {
@@ -439,9 +439,9 @@
       "status": "A",
       "path": "scripts/gateway-image-publication.ts",
       "mode": "100644",
-      "blob": "0f93bfcc8f284cfc2f7d1ec31f43861efb32abab",
-      "sha256": "b77ab1b2d038ce2a9c5d1e466fc54882f3687a9db236eb7cda2fd4c3c430b746",
-      "byteCount": 11427
+      "blob": "f40260710a261578fca4c5d629d3a8d703aa0fde",
+      "sha256": "0dd37cc9dbc81625db90dd10d2ac418ca36cdcda397a9c04f99de45021ee2d3a",
+      "byteCount": 11437
     },
     {
       "status": "A",
@@ -469,11 +469,35 @@
     },
     {
       "status": "A",
+      "path": "scripts/verify-runtime-inputs.mjs",
+      "mode": "100644",
+      "blob": "5ff92723004f44d9e2929061f93e0ea6ac0ff083",
+      "sha256": "864b8c05b6587ff9e212d906d17e989c5a5d133f63692a2e3f583baced19567d",
+      "byteCount": 4276
+    },
+    {
+      "status": "A",
       "path": "security/dependency-audit-exceptions.v1.json",
       "mode": "100644",
       "blob": "9e53e6fdd5dcd4ef6aee5f6f89d7bcff7495091c",
       "sha256": "a0f2d62da55fc7cef7c3910324858402c7fedc5083fd71634d335e9ac24079e4",
       "byteCount": 106
+    },
+    {
+      "status": "A",
+      "path": "security/redhat-rekor-key.pem",
+      "mode": "100644",
+      "blob": "17996d9a8697440b427adfd2d22099a06a9f94b8",
+      "sha256": "f3f6d71a0eab2bf262eaf233decbd0c4abe37a9a976ca63bc2dbed64db0e29c5",
+      "byteCount": 215
+    },
+    {
+      "status": "A",
+      "path": "security/redhat-release-key.txt",
+      "mode": "100644",
+      "blob": "4d6eae121da922c2e02d0435e544ed5777c74913",
+      "sha256": "2d43fc0ec7f773a75b5d4ae70c1c0b93c6ddc4a8f2ef9fd81b2589076032e80c",
+      "byteCount": 922
     },
     {
       "status": "A",
@@ -1207,9 +1231,9 @@
       "status": "A",
       "path": "tests/container-contract.test.ts",
       "mode": "100644",
-      "blob": "9ec0b324ed4019d596b075999e846d82d70e3eee",
-      "sha256": "a6ac8697a83e6c240f5b2f1f30db5d433b9ee6cced44b3e6453dfef970b1a5af",
-      "byteCount": 4534
+      "blob": "050b4902548037feb57a496a576328cb2962a271",
+      "sha256": "f831ccd337a66778eac3a837eff0fa0e8c96eeef64bae12e1dd531130483be59",
+      "byteCount": 5662
     },
     {
       "status": "A",
@@ -1247,9 +1271,9 @@
       "status": "A",
       "path": "tests/gateway-image.test.ts",
       "mode": "100644",
-      "blob": "114c30c04bfc5f1263683a8e016378e942d68e64",
-      "sha256": "86007c142da212b73e39b992da30a491c72db0c29c1a1d2f62685a8beb7edf4a",
-      "byteCount": 56897
+      "blob": "cc947e2bb90e8edd379c9129d49c814114ff36c9",
+      "sha256": "f5778fbcfef1d3ace8db377cc5d27f78b4c5931f96129b3facd0243a73f94cb4",
+      "byteCount": 56907
     },
     {
       "status": "A",

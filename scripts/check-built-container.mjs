@@ -17,15 +17,21 @@ const libraryCheck = `
   const fs = require("node:fs");
   const digest = require("node:crypto").createHash("sha256").update(fs.readFileSync(process.execPath)).digest("hex");
   const header = process.report.getReport().header;
-  if (digest !== ${JSON.stringify(build.runtimeNodeSha256)} || header.glibcVersionRuntime !== "2.39") process.exit(2);
-  if (!fs.readFileSync('/etc/os-release', 'utf8').includes('VERSION_ID="24.04"')) process.exit(2);
-  if (["/bin/sh", "/usr/bin/dpkg", "/usr/bin/apt", "/usr/bin/bash"].some(file => fs.existsSync(file))) process.exit(2);
-  for (const [name, pkg] of Object.entries(${JSON.stringify(build.runtimeLibraries)})) {
-    const bin = fs.readFileSync('/lib/x86_64-linux-gnu/' + pkg.soname);
-    if (require("node:crypto").createHash("sha256").update(bin).digest("hex") !== pkg.binarySha256) process.exit(2);
-    const record = fs.readFileSync('/var/lib/dpkg/status.d/' + name, 'utf8').split("\\n");
-    if (!record.includes('Package: ' + name) || !record.includes('Version: ' + pkg.version)) process.exit(2);
+  if (digest !== ${JSON.stringify(build.runtimeNodeSha256)} || header.glibcVersionRuntime !== ${JSON.stringify(build.runtimeGlibcVersion)}) process.exit(2);
+  if (!fs.readFileSync('/etc/os-release', 'utf8').includes('ID="' + ${JSON.stringify(build.runtimeDistro)} + '"')) process.exit(2);
+  if (["/bin/sh", "/usr/bin/sh", "/usr/bin/bash", "/usr/bin/rpm", "/usr/bin/dpkg", "/usr/bin/apt", "/usr/bin/npm", "/usr/bin/dnf", "/usr/bin/sqlite3"].some(file => fs.existsSync(file))) process.exit(2);
+  for (const pkg of Object.values(${JSON.stringify(build.runtimeLibraries)})) for (const [name, expected] of Object.entries(pkg.files)) {
+    const bin = fs.readFileSync('/lib64/' + name);
+    if (require("node:crypto").createHash("sha256").update(bin).digest("hex") !== expected) process.exit(2);
   }
+  const {DatabaseSync}=require('node:sqlite');
+  const db=new DatabaseSync('/usr/lib/sysimage/rpm/rpmdb.sqlite',{readOnly:true});
+  const names=db.prepare('SELECT DISTINCT key FROM Name ORDER BY key').all().map(row=>String(row.key));
+  if (JSON.stringify(names)!==JSON.stringify(['glibc','libgcc','libstdc++'])) process.exit(2);
+  db.close();
+  for (const [file, expected] of Object.entries(${JSON.stringify(build.runtimeLicenseHashes)})) if(require("node:crypto").createHash("sha256").update(fs.readFileSync('/usr/share/licenses/'+file)).digest('hex') !== expected) process.exit(2);
+  if (process.versions.modules !== '127' || process.versions.napi !== '10' || process.arch !== 'x64') process.exit(2);
+
 `;
 docker(["run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL", "--security-opt",
   "no-new-privileges", "--entrypoint", "/nodejs/bin/node", image, "-e", libraryCheck]);

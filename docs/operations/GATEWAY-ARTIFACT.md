@@ -17,21 +17,60 @@ poll. Their activation remains separate from source or image publication.
 
 ## Reproducible build contract
 
-The Linux amd64 build pins the Dockerfile frontend, the distroless Bun builder,
-the signed Node binary source and the Ubuntu 24.04 extractor by digest. Bun
-installs the frozen development and production graphs separately with lifecycle
-scripts disabled. The extractor uses only JSON-form dpkg-deb invocations.
-It extracts files without running maintainer scripts. The final stage starts
-from scratch with the verified Node executable, static account data, selected
-Noble libraries, package metadata, licenses and the production application.
-It has no shell or package manager. Node uses its bundled root certificates.
+The Linux amd64 build pins the Dockerfile frontend, distroless Bun builder,
+original signed Node 22.24.0 binary source, and Red Hat Hardened Images
+Hummingbird library source and UBI metadata tool by exact digest. It retains
+only seven vendor ELF files from glibc 2.43-10.1.hum1 and GCC 16.2.1-3.3.hum1.
+The Hummingbird Node, shell, npm, SQLite and dynamically linked OpenSSL are
+not copied. Node uses its original bundled root certificates and dependencies.
+The RPM tool runs only in a discarded build stage, preserving the original
+three package headers, removing unrelated metadata with --justdb, no scripts
+or triggers, and compacting the database. Package headers identify the source
+RPM/version of the copied runtime components, not a complete package install.
 
-Before changing a digest, verify the Noble security InRelease signature with
-the Ubuntu archive keyring, match the amd64 Packages index hash and compare
-the three package checksums. Verify the official Node release signature, Linux
-x64 archive checksum and extracted binary hash. Record them in the artifact
-contract. Recheck the signed distroless source, ABI, notices and full final
-image scan. Missing historical packages require new verified pins.
+Verify both Red Hat exact library digests and the UBI tool with the fixed vendor
+release key and its private Rekor verification key, using `node scripts/verify-runtime-inputs.mjs`
+with Cosign 3.1.3. The published key IDs and hashes are recorded in the artifact
+contract. The official Red Hat UBI RPM used to acquire the public Rekor key is
+`redhat-release-10.3-15.el10.x86_64.rpm` (SHA256
+`aa007c5aa1f67d4768c19c4f05a5a8f7d68ccf8087499acaab2d72cf69fe49f0`),
+obtained from the [public UBI repository](https://cdn-ubi.redhat.com/content/public/ubi/dist/ubi10/10/x86_64/baseos/os/Packages/r/).
+The release signatures bind exact digests and verified private-log timestamp.
+The [vendor signed SPDX SBOM](https://hummingbird-project.io/docs/using/verifying-images/)
+contains no transparency-log entry, so its separate signed package check uses
+vendor-documented no-log mode; it never substitutes for release verification.
+The original distroless Node keyless verification remains unchanged.
+
+Red Hat's [RHSA-2026:95581](https://access.redhat.com/errata/RHSA-2026:95581)
+fixes CVE-2026-114690, -114691, -115455 and -115456 in GCC 16.2.1-3.2.hum1;
+[RHSA-2026:100125](https://access.redhat.com/errata/RHSA-2026:100125) fixes
+CVE-2026-125709 in 16.2.1-3.3.hum1. For glibc,
+[RHSA-2026:111924](https://access.redhat.com/errata/RHSA-2026:111924) fixes
+CVE-2026-121757 in 2.43-9.7.hum1 and
+[RHSA-2026:121572](https://access.redhat.com/errata/RHSA-2026:121572) fixes
+CVE-2026-145112 in 2.43-10.1.hum1. The vendor's
+[CVE-2026-159686](https://access.redhat.com/security/cve/CVE-2026-159686)
+assessment marks its Hardened Images native GCC packages not affected; the
+Cortex-M code-generation path cannot apply to this Linux amd64 runtime.
+These are supplier-version assertions, not a substitute for final native scan.
+
+The exact corresponding-source image is recorded separately in the contract;
+its endpoint is public but no signature was available during review. Its two
+source RPM payloads were content-hash verified (`gcc` SHA256
+`fddf36d6e7ed09f9cce3f5b3e807fa3ee948f2aae4775d988cef1fad18abcd0c`, `glibc`
+SHA256 `5ead44fddd4f8a1138cc8795f95987bc61622e7566c383090bc765c3ccd8c551`).
+The vendor source headers record aarch64 build architecture, not an independent
+amd64 reproduction. All five selected GCC COPYING texts and the exact glibc
+LICENSES were compared byte-for-byte by SHA256 with their extracted source tar
+notices; the resulting hashes match the retained files. The two general glibc
+GPL/LGPL texts come from the signed UBI metadata stage. The source-only image
+is not a build input. Preserve
+license texts and corresponding-source access before any registry publication;
+check source-image integrity and redistribution obligations separately. The
+runtime retains UBI generic GPL/LGPL and GCC runtime exception texts and pin-
+checked upstream glibc 2.43 notices and GCC 16.2.0 LGPL text. Re-scan native
+package and actual image data, verify every binary hash and ELF architecture,
+then test ABI, shutdown, recovery, and the unchanged deployment contract.
 
 An operator may build locally without publishing:
 
@@ -51,9 +90,8 @@ bun run check:container
 The three OCI metadata arguments are mandatory. `VCS_REF` must be a full
 40-character commit SHA, and the runtime checker requires it to equal the
 separately supplied reviewed revision. Build only from a clean exact checkout.
-Revalidate every base-image tag, digest, supported
-architecture, and current security advisory before publication. Verify the
-distroless image's keyless signature using its documented issuer and identity.
+Revalidate every base-image tag, digest, supported architecture, and current
+security advisory before publication. Run the pinned input signature check.
 A digest prevents silent drift but does not make an old base permanently safe.
 
 Both dependency audit scopes are mandatory in CI and locally:

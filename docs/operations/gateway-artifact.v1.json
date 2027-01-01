@@ -9,7 +9,10 @@
   },
   "source": {
     "repository": "Mochirii-Wushu/Reaper-Discord-Bot",
-    "entrypoint": ["/nodejs/bin/node", "dist/index.js"],
+    "entrypoint": [
+      "/nodejs/bin/node",
+      "dist/index.js"
+    ],
     "exactCommitRequired": true,
     "exactTreeRequired": true,
     "immutableArtifactDigestRequired": true
@@ -20,26 +23,33 @@
     "builderDistroless": true,
     "builderShellIncluded": false,
     "runtimeImage": "gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533",
-    "libraryExtractor": "ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "libraryExtractor": "registry.access.redhat.com/ubi10/ubi:10.3@sha256:4899a49568276cc5dfbf1e5baf0dab25668c9cedf8b4944963e1a872c8c8a02b",
     "runtimeNodeSha256": "72e21d4997cdf1d1b4046a02d2d8556a5efae6d1d734d077674bc6b1e83a117e",
     "runtimeLibraries": {
-      "libc6": {
-        "version": "2.39-0ubuntu8.14",
-        "soname": "libc.so.6",
-        "binarySha256": "18840a43bdeaf17ca5ff5d8f05c1faf72eba59697d0f272594fd35aa6d3a8e8a",
-        "sha256": "d8a19cfaa7f524f8027ba84763c984c2ca1667cc73f22c8bf9b9f8160e1019b6"
+      "glibc": {
+        "version": "2.43-10.1.hum1",
+        "sourceRpm": "glibc-2.43-10.1.hum1.src.rpm",
+        "files": {
+          "ld-linux-x86-64.so.2": "74aa722c0be3b0fea887a534884d486a1ddd9c26d603e5f07d270d900d9f5dce",
+          "libc.so.6": "cd79a29c229f50ca3e7ea584baedc76750a8a40db3bf5be69c83bac21581b0c8",
+          "libm.so.6": "9acbdbfb17707c20cec82de6de2acbaef39bffb0b21a34ad0b0246abe3481872",
+          "libdl.so.2": "e842df37c347ac43fe9afda9bf4df88964d2ab76110b051f13387f7579b2138a",
+          "libpthread.so.0": "a2ab9c54e83606caee7703259d7b72483ff5295019cc4520bc7b7ed0f7796d9e"
+        }
       },
-      "libgcc-s1": {
-        "soname": "libgcc_s.so.1",
-        "binarySha256": "96c052980c61f341ed58c5286b8c4f14d798ddfd83bd72a2e80a4a8262b0a76f",
-        "version": "14.2.0-4ubuntu2~24.04.2",
-        "sha256": "7f73898296df2842701361260233d9938c7d3b4a8bbdf358db315ad7f156f193"
+      "libgcc": {
+        "version": "16.2.1-3.3.hum1",
+        "sourceRpm": "gcc-16.2.1-3.3.hum1.src.rpm",
+        "files": {
+          "libgcc_s.so.1": "a218cacd2d690af5a08618d6889d277db1683cd990281d250b01080872f82dad"
+        }
       },
-      "libstdc++6": {
-        "soname": "libstdc++.so.6",
-        "binarySha256": "a0a19f42e7000e42d63823b037626f771c2ee79be75869aed9bb16b011cc70e1",
-        "version": "14.2.0-4ubuntu2~24.04.2",
-        "sha256": "6bbdae98df0b6ecaa52f552a6c09669f9b36421fa7f1062b364b08eef4caf82d"
+      "libstdc++": {
+        "version": "16.2.1-3.3.hum1",
+        "sourceRpm": "gcc-16.2.1-3.3.hum1.src.rpm",
+        "files": {
+          "libstdc++.so.6": "d79f8dd1566ae7508756069bc27995fb87da3331e2f74ab71c297e95ccfcc92e"
+        }
       }
     },
     "runtimeNodeVersion": "22.24.0",
@@ -47,21 +57,45 @@
     "runtimeDistroless": true,
     "runtimeShellIncluded": false,
     "runtimePackageManagerIncluded": false,
-    "platforms": ["linux/amd64"],
+    "platforms": [
+      "linux/amd64"
+    ],
     "frozenLockfile": true,
     "productionDependenciesOnly": true,
     "lifecycleScriptsDisabled": true,
     "buildNetworkCallsToDiscordAllowed": false,
     "buildSecretsAllowed": false,
     "sbomRequiredForPublication": true,
-    "provenanceRequiredForPublication": true
+    "provenanceRequiredForPublication": true,
+    "runtimeLibrarySource": "registry.access.redhat.com/hi/nodejs:22.24.0@sha256:7ff8cac0c6f575834092dfbd81a6392de9c0c0b3644c66b6edd394ea80d322d1",
+    "runtimeLibraryIndex": "registry.access.redhat.com/hi/nodejs:22.24.0@sha256:afb690edd1d6aa8186a177c1e13f44ba9c3660fe4de91e7aa56ccb346124cce7",
+    "runtimeGlibcVersion": "2.43",
+    "runtimeDistro": "hummingbird",
+    "runtimeLibrarySourceSbomSha256": "dd3d0005745146dd60a96a196586b7eafa6d40d277f675dd1a783c9ba37a8dff",
+    "runtimeLibraryCorrespondingSource": "registry.access.redhat.com/hi/nodejs:1798085412-source@sha256:ef6b5f1850178d4c7a4b3fc9acbccea1b3e96ca581d17b0ee5e18edcf922c1f9",
+    "redHatReleaseKeySha256": "2d43fc0ec7f773a75b5d4ae70c1c0b93c6ddc4a8f2ef9fd81b2589076032e80c",
+    "redHatRekorKeySha256": "f3f6d71a0eab2bf262eaf233decbd0c4abe37a9a976ca63bc2dbed64db0e29c5",
+    "runtimeLicenseHashes": {
+      "glibc/COPYING": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+      "glibc/COPYING.LIB": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551",
+      "glibc/LICENSES": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce",
+      "libgcc/COPYING": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c",
+      "libgcc/COPYING.LIB": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861",
+      "libgcc/COPYING3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "libgcc/COPYING3.LIB": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+      "libgcc/COPYING.RUNTIME": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    }
   },
   "dependencyAudit": {
     "severityThreshold": "high",
     "productionGraphRequired": true,
     "completeGraphRequired": true,
     "rawJsonRequired": true,
-    "exceptionMatchFields": ["package", "advisoryUrl", "vulnerableVersions"],
+    "exceptionMatchFields": [
+      "package",
+      "advisoryUrl",
+      "vulnerableVersions"
+    ],
     "exceptionPolicy": "security/dependency-audit-exceptions.v1.json",
     "maximumExceptionDays": 30
   },
@@ -72,7 +106,10 @@
     "readOnlyRootFilesystemRequired": true,
     "capabilitiesAllowed": [],
     "noNewPrivilegesRequired": true,
-    "readinessCommand": ["/nodejs/bin/node", "dist/healthcheck.js"],
+    "readinessCommand": [
+      "/nodejs/bin/node",
+      "dist/healthcheck.js"
+    ],
     "signal": "SIGTERM",
     "workstationDependencyAllowed": false
   },
