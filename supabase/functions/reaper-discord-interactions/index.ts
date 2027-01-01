@@ -53,6 +53,7 @@ import {
   snowflake,
   stringOption,
   successMessage,
+  validGalleryCommand,
 } from "../_shared/discord-interaction-helpers.ts";
 import { readBoundedUtf8RequestBody } from "../_shared/bounded-request-body.ts";
 import { discordFetch as boundedDiscordFetch } from "../_shared/discord-api.ts";
@@ -68,6 +69,7 @@ import {
 import { SITE_ORIGIN, siteUrl } from "../_shared/public-origins.ts";
 import {
   configuredDiscordGalleryAuthorizationContext,
+  DISCORD_APPLICATION_ID,
   DISCORD_GALLERY_CHANNEL_ID as EXPECTED_DISCORD_GALLERY_CHANNEL_ID,
   DISCORD_GUILD_ID as EXPECTED_DISCORD_GUILD_ID,
   DISCORD_MODERATOR_ROLE_IDS as EXPECTED_MODERATOR_ROLE_IDS,
@@ -1283,6 +1285,14 @@ async function legacyUnactivatedInteractionRoute(
     return deferredEphemeralResponse();
   }
 
+  if (
+    interaction.application_id !== DISCORD_APPLICATION_ID ||
+    !validGalleryCommand(data, member)
+  ) {
+    return interactionMessage(
+      "Check the image, title and subtitle, then try again.",
+    );
+  }
   const titleOption = exactOptionalStringOption(data, "title", 80);
   const captionOption = exactOptionalStringOption(data, "subtitle", 300);
   const title = titleOption.value;

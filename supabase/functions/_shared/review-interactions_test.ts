@@ -391,3 +391,67 @@ Deno.test("review controls, poll editor, and member status reject malformed scop
     denied.data.content.startsWith("This action") && !log.includes("preview"),
   );
 });
+
+Deno.test("submit accepts only a verified active member, one bound image and exact optional metadata", () => {
+  const image = { name: "image", type: 11, value: other };
+  const attachment = {
+    id: other,
+    filename: "flower.png",
+    content_type: "image/png",
+    size: 8 * 1024 * 1024,
+    url: "https://cdn.discordapp.com/attachments/" + gallery + "/" + other +
+      "/flower.png",
+  };
+  const submit = {
+    ...base,
+    data: {
+      name: "submit",
+      type: 1,
+      options: [image],
+      resolved: { attachments: { [other]: attachment } },
+    },
+  };
+  const title = { name: "title", type: 3, value: "A".repeat(80) };
+  const caption = { name: "subtitle", type: 3, value: "B".repeat(300) };
+  const share = { name: "share_to_instagram", type: 5, value: true };
+  check(admit(submit, owner));
+  check(
+    admit({
+      ...submit,
+      data: { ...submit.data, options: [image, title, caption, share] },
+    }, owner),
+  );
+  for (
+    const options of [
+      [image, share, share],
+      [image, { ...share, value: "yes" }],
+      [image, { ...title, value: title.value + "A" }],
+      [image, { ...caption, value: caption.value + "B" }],
+    ]
+  ) {
+    check(!admit({ ...submit, data: { ...submit.data, options } }, owner));
+  }
+  for (const omitted of required) {
+    check(
+      !admit({
+        ...submit,
+        member: {
+          ...base.member,
+          roles: required.filter((role) => role !== omitted),
+        },
+      }, owner),
+    );
+  }
+  for (
+    const invalid of [{ id: uid }, { size: attachment.size + 1 }, {
+      filename: "flower.jpg",
+    }]
+  ) {
+    const resolved = {
+      attachments: { [other]: { ...attachment, ...invalid } },
+    };
+    check(!admit({ ...submit, data: { ...submit.data, resolved } }, owner));
+  }
+  check(!admit(submit, { ...owner, verified: false }));
+  check(!admit(submit, { ...owner, active: false }));
+});

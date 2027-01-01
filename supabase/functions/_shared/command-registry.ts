@@ -32,8 +32,8 @@ export const guildCommands: readonly GuildCommand[] = [
     stage: "observed",
     options: [
       { name: "image", type: 11, required: true },
-      { name: "title", type: 3, max_length: 90 },
-      { name: "subtitle", type: 3, max_length: 220 },
+      { name: "title", type: 3, max_length: 80 },
+      { name: "subtitle", type: 3, max_length: 300 },
       { name: "share_to_instagram", type: 5 },
     ],
   },

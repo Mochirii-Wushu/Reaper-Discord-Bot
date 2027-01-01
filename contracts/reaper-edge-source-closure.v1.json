@@ -7,9 +7,9 @@
   "selfPath": "contracts/reaper-edge-source-closure.v1.json",
   "selfExcludedFromClosure": true,
   "framing": "rows ASCII-sorted by path; each row is status + NUL + path + NUL + mode + NUL + Git blob + NUL + lowercase SHA256(blob bytes) + LF",
-  "fileCount": 171,
-  "byteCount": 26406,
-  "sha256": "6a092585f8470ca4450d40723d95cf888c6d17e53abf924e54c473b256707509",
+  "fileCount": 172,
+  "byteCount": 26536,
+  "sha256": "e60ed276989135856024ba0648eaf0093462d5f3c9c73b77324881c0d6b3f17b",
   "entries": [
     {
       "status": "A",
@@ -508,6 +508,14 @@
       "byteCount": 9572
     },
     {
+      "status": "M",
+      "path": "src/command.ts",
+      "mode": "100644",
+      "blob": "28f5dcd6cd5e08f26d10716ec0f03915785a6fd0",
+      "sha256": "cffc34360608d7cf290072b2a6fbb173f4e613a3d291d4e3b0c38b40f7f8301c",
+      "byteCount": 987
+    },
+    {
       "status": "A",
       "path": "src/community-notices.ts",
       "mode": "100644",
@@ -527,9 +535,9 @@
       "status": "A",
       "path": "src/gallery-ingest-auth.ts",
       "mode": "100644",
-      "blob": "3e2ae59a127559f2fe2a0b186329293a59d279ff",
-      "sha256": "97104117e9e856cfd4241edc535b0e735f0721baebe6f76b8a356ec4d021e1f4",
-      "byteCount": 13804
+      "blob": "55a8d186e00ebfa064b71dc61ae0f3af8ed4e65c",
+      "sha256": "17917ff487bb80c7bb51a5ace126769e0f5606be5209386ace838fd4b08e58c4",
+      "byteCount": 13845
     },
     {
       "status": "A",
@@ -623,9 +631,9 @@
       "status": "M",
       "path": "src/submit.ts",
       "mode": "100644",
-      "blob": "33da8a6ef04431ae8dd6fed12a99d3508b63af7a",
-      "sha256": "fb43f98a094ec3d16feb2aa8be3df3615669cc62e1a3d7651bc961737b68d362",
-      "byteCount": 6085
+      "blob": "86bced7da2324b75c9ef67f116fbc02e1b9d5dc1",
+      "sha256": "754c99d7183eb491cf062786b9a70dd1cc43dc06ad02b618f2a8e9a6a710d7df",
+      "byteCount": 7562
     },
     {
       "status": "M",
@@ -663,8 +671,8 @@
       "status": "A",
       "path": "supabase/functions/_shared/command-registry.ts",
       "mode": "100644",
-      "blob": "9fb17aa8f01471628c59f64d86b956d215e701f4",
-      "sha256": "cd5df5a9a6fe475254ff80d31f07b0432e329cfa67697c6b23329813c05e20d6",
+      "blob": "17889ebd209677a703d3dce53fb3d9540351eb99",
+      "sha256": "c5aa813fe0ef3148424d11d517e14119b7ca6cb6d07739a3eb2e39f00d736dfe",
       "byteCount": 4562
     },
     {
@@ -711,17 +719,17 @@
       "status": "A",
       "path": "supabase/functions/_shared/discord-interaction-helpers.ts",
       "mode": "100644",
-      "blob": "bb7392e4d184f2b163f23b55b1a435034386c466",
-      "sha256": "939531564a103dbf32cf5ec55a215d9b21ca177d4d7e0f593e55a8aa6e24c3b4",
-      "byteCount": 11271
+      "blob": "5771cd26694884b5a280d4bf541c862a0614ba06",
+      "sha256": "36a699f8730c31ee14e6fdac73dee8ba5c667066e6f9df5e129dcba57e20c66f",
+      "byteCount": 13008
     },
     {
       "status": "A",
       "path": "supabase/functions/_shared/discord-interaction-helpers_test.ts",
       "mode": "100644",
-      "blob": "f484e0c1cafb47dd1534f9839ffbd755f4e007c7",
-      "sha256": "9f1c6d57fcb4b8502f2a134cc0f49b0ee1d4030d20a5069832ef70ad47598126",
-      "byteCount": 10713
+      "blob": "29f0090294a9eb5a7a5c40dd571b6b17b3bdb9c9",
+      "sha256": "8cd436ef5012a6f8eaef217d09f322bd5a688ccbca61e33ee5360f5e9e357132",
+      "byteCount": 12913
     },
     {
       "status": "A",
@@ -887,17 +895,17 @@
       "status": "A",
       "path": "supabase/functions/_shared/review-interactions.ts",
       "mode": "100644",
-      "blob": "96181e055023ef87da1ec9e8a3baa6b0d9404f09",
-      "sha256": "c0781f904b5a57be134029339cd11f2f9bcf88086e9bcecddd20f697ec49f58d",
-      "byteCount": 13817
+      "blob": "9fb4788f36b239c7703b2a77937d8a3f2078a4fb",
+      "sha256": "aedb625268d85c847663332f7728e62bfb278392128b17ae6585272bfc76e6cb",
+      "byteCount": 13712
     },
     {
       "status": "A",
       "path": "supabase/functions/_shared/review-interactions_test.ts",
       "mode": "100644",
-      "blob": "a091cf3041b3dff66f0254fdef7f6a2aae253dd9",
-      "sha256": "394ab714fccf426d7596bf97fd10a9b454e1a1dd923182d64d217207fa636677",
-      "byteCount": 12463
+      "blob": "9c647e2c6c6834236eda0c0d605058a678f18c11",
+      "sha256": "24cc81d87180896a0440231023364434d473739954092bd6e8489af1001fd6db",
+      "byteCount": 14350
     },
     {
       "status": "A",
@@ -1103,9 +1111,9 @@
       "status": "A",
       "path": "supabase/functions/reaper-discord-interactions/index.ts",
       "mode": "100644",
-      "blob": "35b81dec713cd4d18b71032f1a9b89e689cff3ca",
-      "sha256": "8f333d31a80902c3d523d5ff76a7c3d6e562ab98736a6a9a9ec562256a7aa610",
-      "byteCount": 43164
+      "blob": "ec25be1c4fb8642a1958b2156f1aa18901cecf6e",
+      "sha256": "9c9849bdad7bf6db648f83598b2dd2b607f38e1a81d1d67c89dbde0bfd2fc713",
+      "byteCount": 43430
     },
     {
       "status": "A",
@@ -1215,9 +1223,9 @@
       "status": "M",
       "path": "tests/command.test.ts",
       "mode": "100644",
-      "blob": "b2783115f56d44c5b0c226504dea70dd6b5a5096",
-      "sha256": "acfd1156d1a99c3afe9c4e0a686d9a3c7336655cbaed9f3156d88e800056720a",
-      "byteCount": 1167
+      "blob": "7dee88b78ca3050cda928c7fc02e2de2f5f79959",
+      "sha256": "2bb5da8fb6abf97730c0c6d758421f873587c1ae97f09ed2701ab3f733a934c5",
+      "byteCount": 2060
     },
     {
       "status": "A",
@@ -1359,9 +1367,9 @@
       "status": "M",
       "path": "tests/submit.test.ts",
       "mode": "100644",
-      "blob": "364b24311e41e865b3a9f162091f2e2b45933a23",
-      "sha256": "b779fe1aca119f63bdda87a8f153e52d69e21b6178ac94ec7911248f43666b65",
-      "byteCount": 10363
+      "blob": "7f3c25d22bc2037e74da37367b56e8b6f0908848",
+      "sha256": "6aa6570ff20f558d2574270e4c582ccb15098396bc614f494b6f9e8ca095b316",
+      "byteCount": 13418
     },
     {
       "status": "M",

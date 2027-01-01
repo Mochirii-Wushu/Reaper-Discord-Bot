@@ -12,6 +12,7 @@ import {
   imageFilenameMatchesMime,
   interactionMessage,
   snowflake,
+  validGalleryCommand,
 } from "./discord-interaction-helpers.ts";
 import {
   DISCORD_APPLICATION_ID,
@@ -198,17 +199,16 @@ export function admit(payload: Row, member: MemberReview | null) {
     const image = attachmentOption(data, "image"), id = snowflake(image.id);
     if (
       channelId !== DISCORD_GALLERY_CHANNEL_ID ||
-      !DISCORD_REQUIRED_ROLE_IDS.length ||
+      !validGalleryCommand(data, requester) ||
+      DISCORD_REQUIRED_ROLE_IDS.length !== 2 ||
+      new Set(DISCORD_REQUIRED_ROLE_IDS).size !== 2 ||
       !DISCORD_REQUIRED_ROLE_IDS.every((role) => roles.includes(role)) ||
       !id ||
-      asRecord(asRecord(asRecord(data.resolved).attachments)[id]).id !== id ||
       values.get("image") !== id ||
       !canonicalDiscordGalleryAttachmentUrl(image.url, channelId, id) ||
       !imageFilenameMatchesMime(image.filename, image.content_type) ||
       !canonicalGalleryAttachmentSize(image.size)
     ) return null;
-    // Reject, never silently truncate an older registration's 81–90 character title.
-    if (String(values.get("title") ?? "").length > 80) return null;
   }
   if (name === "photo-day-poll" && command) {
     const count = [...values.keys()].filter((k) =>

@@ -6,21 +6,21 @@ export const submitCommand = new SlashCommandBuilder()
   .addAttachmentOption((option) =>
     option
       .setName("image")
-      .setDescription("The image file to submit.")
+      .setDescription("JPEG, PNG, or WebP image up to 8 MiB.")
       .setRequired(true),
   )
   .addStringOption((option) =>
     option
       .setName("title")
-      .setDescription("A short title for the gallery submission.")
-      .setRequired(true)
+      .setDescription("Optional gallery title.")
+      .setRequired(false)
       .setMaxLength(80),
   )
   .addStringOption((option) =>
     option
       .setName("subtitle")
-      .setDescription("A short subtitle or caption for the gallery submission.")
-      .setRequired(true)
+      .setDescription("Optional gallery subtitle.")
+      .setRequired(false)
       .setMaxLength(300),
   )
   .addBooleanOption((option) =>

@@ -174,13 +174,14 @@ describe("formatSubmitResponse", () => {
         ok: true,
         duplicate: true,
         data: { submissionId: null, status: "pending", createdAt: null },
-        message: "That Discord image is already in the moderation queue.",
+        message: "That Discord image was already submitted.",
       },
       true,
     );
 
-    expect(text).toContain("already in the moderation queue");
-    expect(text).toContain("Instagram sharing is enabled");
+    expect(text).toContain("already submitted");
+    expect(text).toContain("original sharing choice is unchanged");
+    expect(text).not.toContain("Instagram sharing is enabled");
   });
 
   test("builds explicit mention-free Discord reply options", () => {
@@ -200,7 +201,10 @@ describe("formatSubmitResponse", () => {
       channelId: SYNTHETIC_DISCORD_IDS.galleryChannel,
       id: SYNTHETIC_DISCORD_IDS.message,
       user: { id: SYNTHETIC_DISCORD_IDS.member },
+      applicationId: galleryConfig.discordApplicationId,
+      member: { roles: [...galleryConfig.discordGalleryRequiredRoleIds] },
       options: {
+        data: [{ name: "image", type: 11, value: SYNTHETIC_DISCORD_IDS.attachment }],
         getAttachment: () => ({
           id: SYNTHETIC_DISCORD_IDS.attachment,
           url: syntheticDiscordAttachmentUrl(),
@@ -303,5 +307,61 @@ describe("Gallery Gateway rollback gate", () => {
     expect(loadCalls).toBe(1);
     expect(handlerCalls).toBe(1);
     expect(replies).toEqual([]);
+  });
+});
+
+describe("Gallery Gateway authorization and optional inputs", () => {
+  test("requires both roles, an active member and the correct application before submission", async () => {
+    const roles = galleryConfig.discordGalleryRequiredRoleIds;
+    const original = input();
+    const valid = {
+      guildId: original.guildId,
+      channelId: original.channelId,
+      id: original.messageId,
+      applicationId: galleryConfig.discordApplicationId,
+      user: { id: original.discordUserId, bot: false },
+      member: { roles, pending: false },
+      deferred: false,
+      replied: false,
+      options: {
+        data: [{ name: "image", type: 11, value: original.image.id }],
+        getAttachment: () => original.image,
+        getString: (_name: string, required?: boolean) => {
+          if (required) throw new Error("optional value requested as required");
+          return null;
+        },
+        getBoolean: () => null,
+      },
+      deferReply: () => Promise.resolve(),
+      editReply: () => Promise.resolve(),
+    };
+    for (const patch of [
+      { member: null }, { member: { roles: [roles[0]] } }, { member: { roles: [roles[1]] } },
+      { member: { roles, pending: true } }, { user: { ...valid.user, bot: true } },
+      { options: { ...valid.options, data: [...valid.options.data, ...valid.options.data] } },
+      { options: { ...valid.options, data: [{ ...valid.options.data[0], value: original.messageId }] } },
+      { options: { ...valid.options, data: [...valid.options.data, { name: "extra", type: 3, value: "x" }] } },
+      { applicationId: original.guildId }, { channelId: SYNTHETIC_DISCORD_IDS.otherChannel },
+      {},
+    ]) {
+      const calls: unknown[] = [];
+      const interaction = { ...valid, ...patch } as unknown as Parameters<typeof handleSubmitCommand>[0];
+      await handleSubmitCommand(interaction, galleryConfig, async (_config, payload) => {
+        calls.push(payload);
+        return { ok: false, error: "invalid_request", message: "Fixture" };
+      });
+      expect(calls).toHaveLength(Object.keys(patch).length ? 0 : 1);
+      if (calls.length) expect(calls[0]).toMatchObject({ title: null, caption: null, instagramOptIn: false });
+    }
+  });
+
+  test("passes exact bounds and rejects oversize or ambiguous inputs", () => {
+    const maximum = input({ title: "A".repeat(80), subtitle: "B".repeat(300) });
+    expect(buildDiscordGalleryPayload(maximum, config).caption).toBe(maximum.subtitle);
+    for (const overrides of [
+      { title: "A".repeat(81) }, { subtitle: "B".repeat(301) }, { title: "A\nB" },
+      { shareToInstagram: "true" as unknown as boolean },
+      { image: { ...maximum.image, size: 8 * 1024 * 1024 + 1 } },
+    ]) expect(() => buildDiscordGalleryPayload(input(overrides), config)).toThrow(ReaperError);
   });
 });
