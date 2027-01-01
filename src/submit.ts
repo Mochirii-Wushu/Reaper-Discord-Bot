@@ -9,6 +9,7 @@ import {
   loadGalleryConfig,
   type ReaperConfig,
 } from "./config.js";
+import { commandData } from "./command.js";
 import { ReaperError } from "./errors.js";
 import {
   submitDiscordGalleryImage,
@@ -23,8 +24,8 @@ export interface SubmitInput {
   messageId: string;
   discordUserId: string;
   image: Pick<Attachment, "id" | "url" | "contentType" | "size" | "name">;
-  title: string;
-  subtitle: string;
+  title: string | null;
+  subtitle: string | null;
   shareToInstagram?: boolean | null;
 }
 
@@ -51,6 +52,10 @@ export function buildDiscordGalleryPayload(
 
   if (input.channelId !== config.discordGalleryChannelId) {
     throw new ReaperError("wrong_channel", "Use the gallery submissions channel for /submit.");
+  }
+
+  if (input.shareToInstagram != null && typeof input.shareToInstagram !== "boolean") {
+    throw new ReaperError("invalid_gallery_payload", "Choose whether to allow Instagram sharing.");
   }
 
   const payload = {
@@ -88,26 +93,38 @@ export function formatSubmitResponse(response: SupabaseIngestResponse, instagram
     return response.message || "That image could not be added to the gallery queue.";
   }
 
+  if (response.duplicate) {
+    return "That image was already submitted. Your original sharing choice is unchanged.";
+  }
+
   const consentLine = instagramOptIn
     ? "Instagram sharing is enabled if a moderator approves it for publishing."
     : "Instagram sharing is off for this submission.";
-
-  if (response.duplicate) {
-    return `That image is already in the moderation queue. ${consentLine}`;
-  }
 
   return `Image submitted to the pending gallery queue. ${consentLine}`;
 }
 
 export function inputFromInteraction(interaction: ChatInputCommandInteraction): SubmitInput {
+  const names = new Set<string>();
+  const image = interaction.options.getAttachment("image", true);
+  for (const option of interaction.options.data) {
+    const spec = commandData[0].options?.find((item) => item.name === option.name);
+    if (!spec || spec.type !== option.type || names.has(option.name) ||
+        (option.name === "image" && option.value !== image.id) ||
+        (option.name === "share_to_instagram" && typeof option.value !== "boolean")) {
+      throw new ReaperError("invalid_gallery_payload", "Check the image and sharing options.");
+    }
+    names.add(option.name);
+  }
+  if (!names.has("image")) throw new ReaperError("invalid_gallery_payload", "Attach an image.");
   return {
     guildId: interaction.guildId,
     channelId: interaction.channelId,
     messageId: interaction.id,
     discordUserId: interaction.user.id,
-    image: interaction.options.getAttachment("image", true),
-    title: interaction.options.getString("title", true),
-    subtitle: interaction.options.getString("subtitle", true),
+    image,
+    title: interaction.options.getString("title"),
+    subtitle: interaction.options.getString("subtitle"),
     shareToInstagram: interaction.options.getBoolean("share_to_instagram") ?? false,
   };
 }
@@ -128,6 +145,14 @@ export async function handleSubmitCommand(
   }
 
   try {
+    const member = interaction.member;
+    const roles = member?.roles;
+    const required = config.discordGalleryRequiredRoleIds;
+    if (interaction.applicationId !== config.discordApplicationId || !member || member.pending ||
+        interaction.user.bot || !roles || required.length !== 2 || new Set(required).size !== 2 ||
+        !required.every((id) => Array.isArray(roles) ? roles.includes(id) : roles.cache.has(id))) {
+      throw new ReaperError("missing_gallery_roles", "Refresh Discord verification in your Mōchirīī Account before submitting gallery images.");
+    }
     const input = inputFromInteraction(interaction);
     const payload = buildDiscordGalleryPayload(input, config);
     const response = await submit(config, payload);

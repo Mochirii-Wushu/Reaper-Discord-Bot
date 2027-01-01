@@ -8,8 +8,8 @@ import {
   PUBLICATION_REPOSITORY,
 } from "./gateway-image-publication.js";
 
-const expectedContractSha256 = "cefab4442a55f7dde01aa594c4ae5a74643368b257b9a13d47cca64057e7e9cf";
-const expectedConversionCiSha256 = "d1b9c16a4b82ae4fb83bd4f37399ffe5a5446618d1ce6d7db4d245ab4db827a1";
+const expectedContractSha256 = "7e75a5117dd8066ca5cfcea27c726bbc30b43cf587a5252ea9cf7e3aa37e2777";
+const expectedConversionCiSha256 = "0643bc9ef6d9cf771cbd8a34a2342a39cabb2fb00d22c25d43ccdc5036527b5d";
 const hash = (value: string): string =>
   createHash("sha256").update(value, "utf8").digest("hex");
 const isRecord = (value: unknown): value is Record<string, unknown> =>

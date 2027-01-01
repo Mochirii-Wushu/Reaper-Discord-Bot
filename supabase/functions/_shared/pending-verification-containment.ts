@@ -40,6 +40,7 @@ export type PendingContainmentConflict = {
 };
 
 export type PendingContainmentPlan = {
+  coverageVerified: boolean;
   targetUserIds: string[];
   allowedChannelIds: string[];
   channelsChecked: number;
@@ -78,6 +79,8 @@ export type PendingContainmentDiagnosticExtra = {
 };
 
 export type PendingContainmentConfig = {
+  // Independent owner inventory. Never derive it from the bot's view.
+  inventory?: { guildId: string; channels: string[] };
   guildId: string;
   pendingBaseRoleId: string;
   verifiedRoleId: string;
@@ -504,6 +507,33 @@ export function highOverwriteChannelNames(channels: JsonRecord[]): string[] {
     .slice(0, 10);
 }
 
+export function hasChannelCoverage(
+  channels: JsonRecord[],
+  config: PendingContainmentConfig,
+): boolean {
+  const inventory = config.inventory;
+  if (
+    !inventory || !inventory.guildId || inventory.guildId !== config.guildId
+  ) return false;
+  const expected = new Set(inventory.channels);
+  if (
+    !expected.size || expected.size !== inventory.channels.length ||
+    expected.size !== channels.length
+  ) return false;
+  if (
+    !config.allowedChannelIds.length ||
+    !config.allowedChannelIds.every((id) => expected.has(id))
+  ) return false;
+  for (const channel of channels) {
+    const id = pendingChannelId(channel);
+    if (
+      !id || channel.id !== id || channel.guild_id !== config.guildId ||
+      !Array.isArray(channel.permission_overwrites) || !expected.delete(id)
+    ) return false;
+  }
+  return expected.size === 0;
+}
+
 function buildPlanFromRecords(
   channels: JsonRecord[],
   members: JsonRecord[],
@@ -588,6 +618,8 @@ function buildPlanFromRecords(
   }
 
   return {
+    coverageVerified: hasChannelCoverage(channels, config) &&
+      staleRecords.length === 0,
     targetUserIds,
     allowedChannelIds: [...allowedChannelIds],
     channelsChecked: channels.length,
@@ -696,6 +728,11 @@ export async function applyPendingContainmentPlan(
   writePendingDiscordOverwrite: WritePendingDiscordOverwrite,
   config: PendingContainmentConfig = DEFAULT_PENDING_CONTAINMENT_CONFIG,
 ): Promise<PendingContainmentApplyResult> {
+  if (plan.coverageVerified !== true || plan.conflicts.length) {
+    throw new Error(
+      "Containment held. Verify the full channel inventory and resolve conflicts first.",
+    );
+  }
   const plannedDiscordWrites =
     plan.changes.filter((change) => change.discordWrite).length;
   let discordWrites = 0;
@@ -790,6 +827,12 @@ export function pendingPlanMessage(
     `Targets: ${plan.targetUserIds.length}. Channels checked: ${plan.channelsChecked}. Allowed channels: ${plan.allowedChannelIds.length}.`,
     `Planned Discord writes: ${discordWriteCount}. Planned registry writes: ${dbWriteCount}.`,
   ];
+
+  if (!plan.coverageVerified) {
+    lines.push(
+      "Apply held. Check channel coverage and unobserved registry entries.",
+    );
+  }
 
   if (applyResult) {
     lines.push(

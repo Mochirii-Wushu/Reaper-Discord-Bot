@@ -62,11 +62,12 @@ export function loadCommunityNoticeConfig(
   if (!guildId || (welcome && !welcomeChannelId) || (spotlight && !spotlightChannelId)) {
     throw new Error("Community notice routing is invalid.");
   }
-  if (welcome && optionalBoolean(env, "WELCOME_DM_ENABLED", true)) {
-    throw new Error("Public welcome and welcome DM routes cannot both be enabled.");
+  if (welcome && env.WELCOME_DM_ENABLED !== "false") {
+    throw new Error("Public welcome requires WELCOME_DM_ENABLED=false.");
   }
   const statePath = requireEnv(env, "REAPER_NOTICE_STATE_PATH");
   const apiOrigin = requireEnv(env, "DISCORD_API_ORIGIN");
+  if (!URL.canParse(apiOrigin)) throw new Error("Community notice API origin is invalid.");
   const api = new URL(apiOrigin);
   if (api.protocol !== "https:" || api.origin !== apiOrigin || api.username || api.password || api.port) {
     throw new Error("Community notice API origin is invalid.");
@@ -74,6 +75,7 @@ export function loadCommunityNoticeConfig(
   let spotlightUrl: string | null = null;
   if (spotlight) {
     spotlightUrl = requireEnv(env, "REAPER_SPOTLIGHT_WINNER_URL");
+    if (!URL.canParse(spotlightUrl)) throw new Error("Community spotlight reader URL is invalid.");
     const url = new URL(spotlightUrl);
     if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash ||
       spotlightUrl !== url.href || url.pathname !== "/functions/v1/get-current-spotlight-winner") {
@@ -177,7 +179,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ReaperConfig {
     discordBotToken: requireEnv(env, "DISCORD_BOT_TOKEN"),
     discordGuildId: requireEnv(env, "DISCORD_GUILD_ID"),
     galleryGatewayRollbackEnabled,
-    welcomeDmEnabled: optionalBoolean(env, "WELCOME_DM_ENABLED", true),
+    welcomeDmEnabled: exactDefaultFalseBoolean(env, "WELCOME_DM_ENABLED"),
     pendingVerificationSyncEnabled,
     pendingVerificationSyncUrl,
     pendingVerificationSyncSecret,

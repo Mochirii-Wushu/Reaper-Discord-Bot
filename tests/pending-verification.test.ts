@@ -50,6 +50,7 @@ describe("durable member forwarding protocol", () => {
     for (const mutation of [
       { ...request, requestId: "00000000-0000-0000-0000-000000000000" },
       { ...request, body: request.body + " " },
+      { ...request, body: JSON.stringify({ ...body, event_type: ["guildMemberAdd"] }) },
       { ...request, body: JSON.stringify({ ...body, roles: [...body.roles, body.roles[0]] }) },
       { ...request, body: JSON.stringify({ ...body, gateway_sequence: -1 }) },
       { ...request, body: JSON.stringify({ ...body, discord_user_id: (2n ** 64n).toString() }) },
@@ -68,6 +69,31 @@ describe("durable member forwarding protocol", () => {
       expect(init.redirect).toBe("error");
       expect(init.signal).toBeInstanceOf(AbortSignal);
       expect(new Headers(init.headers).get("x-mochirii-reaper-member-sync-secret")).toBe(baseConfig.pendingVerificationSyncSecret);
+    }
+  });
+
+  test("returns Retry-After to the durable spool without another GET or POST", async () => {
+    const request = createMemberSyncRequest(member(), "guildMemberAdd");
+    for (const status of [429, 503]) {
+      for (const method of ["GET", "POST"]) {
+        const mock = scripted((verb, id) => verb !== method ? reply(id, "missing")
+          : new Response(null, { status, headers: { "Retry-After": "180.5" } }));
+        expect(await deliverMemberSyncRequest(request, baseConfig, mock.fetch, noWait)).toEqual({
+          status: "pending", reason: "throttled", retryAfterMs: 180500,
+        });
+        expect(mock.calls.map(({ init }) => init.method)).toEqual(method === "GET" ? ["GET"] : ["GET", "POST"]);
+      }
+    }
+    const deadline = new Date(Date.now() + 120000).toUTCString();
+    const mock = scripted(() => new Response(null, { status: 429, headers: { "Retry-After": deadline } }));
+    const result = await deliverMemberSyncRequest(request, baseConfig, mock.fetch, noWait);
+    expect(result.status === "pending" && result.retryAfterMs >= Date.parse(deadline) - Date.now()).toBe(true);
+    for (const retry of ["-12", "now", "86401"]) {
+      const bad = scripted(() => new Response(null, { status: 429, headers: { "Retry-After": retry } }));
+      expect(await deliverMemberSyncRequest(request, baseConfig, bad.fetch, noWait)).toEqual({
+        status: "blocked", reason: "retry_hold",
+      });
+      expect(bad.calls).toHaveLength(1);
     }
   });
 

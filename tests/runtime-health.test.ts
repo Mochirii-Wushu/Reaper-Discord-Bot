@@ -61,5 +61,33 @@ describe("RuntimeHealthReporter", () => {
     expect(() => validateGatewayHealthDocument({ status: "ready" })).toThrow(
       "malformed",
     );
+    const ready = { schemaVersion: 1, status: "ready", observedAt: "2027-01-01T00:00:00.000Z", sequence: 1, resumeCount: 0 };
+    for (const patch of [
+      { extra: true }, { observedAt: "2027-01-01" }, { observedAt: "2027-02-30T00:00:00.000Z" },
+      { sequence: Number.MAX_SAFE_INTEGER + 1 }, { resumeCount: Number.MAX_SAFE_INTEGER + 1 },
+    ]) expect(() => validateGatewayHealthDocument({ ...ready, ...patch })).toThrow();
+  });
+
+  test("observes connectivity at each heartbeat without refreshing a stale ready state", async () => {
+    let connected = true;
+    let now = 1000;
+    const observed: string[] = [];
+    const reporter = new RuntimeHealthReporter({
+      path: join(tmpdir(), "synthetic-health.json"), clock: () => new Date(now),
+      isConnected: () => connected, writer: async (_, body) => {
+        const entry = validateGatewayHealthDocument(JSON.parse(body));
+        observed.push([entry.status, Date.parse(entry.observedAt), entry.resumeCount].join("/"));
+      },
+    });
+    const first = reporter.publish("ready");
+    now += 1000;
+    connected = false;
+    const lost = reporter.heartbeat();
+    now += 1000;
+    connected = true;
+    await Promise.all([first, lost, reporter.resumed()]);
+    await reporter.publish("error");
+    await reporter.heartbeat();
+    expect(observed).toEqual(["ready/1000/0", "disconnected/2000/0", "ready/3000/1", "error/3000/1", "error/3000/1"]);
   });
 });

@@ -1,3 +1,8 @@
+import {
+  type AdvanceAdapter,
+  advancePath,
+  scheduledAdvance,
+} from "../_shared/scheduled-advance.ts";
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -48,6 +53,7 @@ import {
   snowflake,
   stringOption,
   successMessage,
+  validGalleryCommand,
 } from "../_shared/discord-interaction-helpers.ts";
 import { readBoundedUtf8RequestBody } from "../_shared/bounded-request-body.ts";
 import { discordFetch as boundedDiscordFetch } from "../_shared/discord-api.ts";
@@ -63,6 +69,7 @@ import {
 import { SITE_ORIGIN, siteUrl } from "../_shared/public-origins.ts";
 import {
   configuredDiscordGalleryAuthorizationContext,
+  DISCORD_APPLICATION_ID,
   DISCORD_GALLERY_CHANNEL_ID as EXPECTED_DISCORD_GALLERY_CHANNEL_ID,
   DISCORD_GUILD_ID as EXPECTED_DISCORD_GUILD_ID,
   DISCORD_MODERATOR_ROLE_IDS as EXPECTED_MODERATOR_ROLE_IDS,
@@ -136,6 +143,7 @@ type BoundedInteractionBody = Awaited<
 >;
 
 export type ReaperDiscordInteractionsHandlerDependencies = {
+  scheduledWriter?: AdvanceAdapter;
   runtimeReady(): boolean;
   unavailable(): Response;
   readBody(req: Request): Promise<BoundedInteractionBody>;
@@ -204,14 +212,17 @@ function discordApiHeaders(contentType = false): Headers {
   return headers;
 }
 
-function retryAfterMs(headers: Headers, data: unknown): number {
-  const headerSeconds = Number(headers.get("Retry-After") || "");
-  const bodySeconds = Number(asRecord(data).retry_after || "");
-  const seconds = Number.isFinite(headerSeconds) && headerSeconds > 0
-    ? headerSeconds
-    : bodySeconds;
-  if (!Number.isFinite(seconds) || seconds <= 0) return 0;
-  return Math.ceil(seconds * 1000);
+export function retryAfterMs(headers: Headers, data: unknown): number {
+  const header = headers.get("Retry-After")?.trim();
+  const json = asRecord(data).retry_after;
+  const delays = [header, json].map((v) =>
+    typeof v === "number" || typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v)
+      ? Number(v)
+      : 0
+  );
+  return Math.ceil(
+    Math.max(0, ...delays.map((d) => Number.isFinite(d) ? d : Infinity)) * 1000,
+  );
 }
 
 function wait(ms: number): Promise<void> {
@@ -222,6 +233,7 @@ async function discordApi(
   path: string,
   init: RequestInit = {},
 ): Promise<{ ok: boolean; status: number; data: unknown }> {
+  const deadline = performance.now() + DISCORD_FUNCTION_RETRY_BUDGET_MS;
   for (let attempt = 0; attempt <= DISCORD_API_MAX_RETRIES; attempt += 1) {
     const response = await boundedDiscordFetch(path, {
       ...init,
@@ -231,7 +243,7 @@ async function discordApi(
 
     if (response.status === 429 && attempt < DISCORD_API_MAX_RETRIES) {
       const delay = retryAfterMs(response.headers, data);
-      if (delay > 0 && delay <= DISCORD_FUNCTION_RETRY_BUDGET_MS) {
+      if (delay > 0 && delay < deadline - performance.now()) {
         await wait(delay);
         continue;
       }
@@ -712,7 +724,7 @@ const defaultHandlerDependencies: ReaperDiscordInteractionsHandlerDependencies =
     runtimeReady: () => runtimeProfileReady("reaper-discord-interactions"),
     unavailable: unavailableResponse,
     readBody: (req) =>
-      readBoundedUtf8RequestBody(req, MAX_DISCORD_INTERACTION_BODY_BYTES),
+      readBoundedUtf8RequestBody(req, MAX_DISCORD_INTERACTION_BODY_BYTES, 1200),
     publicKey: () => Deno.env.get("DISCORD_PUBLIC_KEY") || "",
     verifySignature: verifyDiscordSignature,
     parseBody: parseDiscordInteractionBody,
@@ -723,7 +735,16 @@ export function createReaperDiscordInteractionsHandler(
   overrides: Partial<ReaperDiscordInteractionsHandlerDependencies> = {},
 ): (req: Request) => Promise<Response> {
   const dependencies = { ...defaultHandlerDependencies, ...overrides };
-  return (req) => handleRequest(req, dependencies);
+  return (req) => {
+    const path = new URL(req.url).pathname;
+    if (path === advancePath) {
+      return scheduledAdvance(req, dependencies.scheduledWriter);
+    }
+    if (path.startsWith("/reaper-discord-interactions/")) {
+      return Promise.resolve(new Response(null, { status: 404 }));
+    }
+    return handleRequest(req, dependencies);
+  };
 }
 
 export const reaperDiscordInteractionsHandler =
@@ -1264,6 +1285,14 @@ async function legacyUnactivatedInteractionRoute(
     return deferredEphemeralResponse();
   }
 
+  if (
+    interaction.application_id !== DISCORD_APPLICATION_ID ||
+    !validGalleryCommand(data, member)
+  ) {
+    return interactionMessage(
+      "Check the image, title and subtitle, then try again.",
+    );
+  }
   const titleOption = exactOptionalStringOption(data, "title", 80);
   const captionOption = exactOptionalStringOption(data, "subtitle", 300);
   const title = titleOption.value;

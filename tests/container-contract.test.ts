@@ -22,7 +22,7 @@ describe("Gateway OCI artifact", () => {
     expect(contract.build).toMatchObject({
       builderDistroless: true,
       builderShellIncluded: false,
-      runtimeNodeVersion: "22.23.4",
+      runtimeNodeVersion: "22.24.0",
       runtimeDistroless: true,
       runtimeShellIncluded: false,
       runtimePackageManagerIncluded: false,
@@ -37,6 +37,36 @@ describe("Gateway OCI artifact", () => {
     expect(readme).toMatch(/^\s*bun install --frozen-lockfile --ignore-scripts\s*$/m);
     expect(readme).not.toMatch(/^\s*bun install(?! --frozen-lockfile --ignore-scripts\s*$).*$/m);
     expect(dockerfile).not.toMatch(/^EXPOSE\b/m);
+  });
+
+  test("ships the signed Node binary and only pinned Hummingbird runtime components", () => {
+    const runtime = dockerfile.split("FROM scratch AS runtime")[1];
+    expect(contract.build.platforms).toEqual(["linux/amd64"]);
+    expect(contract.build.runtimeNodeSha256).toBe("72e21d4997cdf1d1b4046a02d2d8556a5efae6d1d734d077674bc6b1e83a117e");
+    expect(contract.build.runtimeLibraries.glibc.version).toBe("2.43-10.1.hum1");
+    expect(contract.build.runtimeLibraries.libgcc.version).toBe("16.2.1-3.3.hum1");
+    expect(Object.keys(contract.build.runtimeLibraries)).toEqual(["glibc", "libgcc", "libstdc++"]);
+    expect(dockerfile).toContain(`ARG LIBRARY_IMAGE="${contract.build.runtimeLibrarySource}"`);
+    expect(dockerfile).toContain(`ARG RPM_METADATA_IMAGE="${contract.build.libraryExtractor}"`);
+    expect(runtime.match(/^COPY --from=node-source .+$/gm)).toEqual([
+      "COPY --from=node-source /nodejs/bin/node /nodejs/bin/node",
+      "COPY --from=node-source /nodejs/LICENSE /nodejs/LICENSE",
+      "COPY --from=node-source /etc/passwd /etc/group /etc/nsswitch.conf /etc/",
+    ]);
+    expect(runtime).not.toMatch(/^RUN |^FROM /m);
+    expect(runtime).toContain("COPY --from=metadata /metadata/rpmdb.sqlite /usr/lib/sysimage/rpm/rpmdb.sqlite");
+    expect(dockerfile).toContain("'--justdb','--nodeps','--noscripts','--notriggers'");
+    expect(dockerfile.match(/^ADD --chmod=0444 --checksum=sha256:[0-9a-f]{64} https:\/\/raw\.githubusercontent\.com\/gnutools\//gm)).toHaveLength(2);
+  });
+
+  test("keeps Red Hat release verification strict and the no-log exception confined to signed SBOM", () => {
+    const verifier = readFileSync(resolve(root, "scripts/verify-runtime-inputs.mjs"), "utf8");
+    expect(verifier).toContain('"verify", "--new-bundle-format=false", "--key", releaseKey, image');
+    expect(verifier).toContain('c.optional?.Bundle?.SignedEntryTimestamp');
+    expect(verifier).toContain('"verify-attestation", "--key", releaseKey, "--insecure-ignore-tlog", "--type", "spdxjson"');
+    expect(verifier.match(/"--insecure-ignore-tlog"/g)).toHaveLength(1);
+    expect(verifier).toContain('"keyless@distroless.iam.gserviceaccount.com"');
+    expect(verifier).toContain('contract.runtimeLibraryIndex, contract.runtimeLibrarySource, contract.libraryExtractor');
   });
 
   test("keeps secrets and provider operations outside the build", () => {

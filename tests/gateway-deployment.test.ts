@@ -208,17 +208,18 @@ describe("private health script with synthetic Docker responses", () => {
     expect(f.calls()).not.toContain("restart");
   });
 
-  test("fails closed for every foreign identity and never probes or recovers it", () => {
-    const original = `${containerId}|/mochirii-reaper-gateway|${image}|${imageId}|mochirii-reaper-gateway|gateway|running|unhealthy`;
-    for (const [index, replacement] of [[0, "bad-id"], [1, "/foreign"], [2, image.replace(/a{64}$/, "d".repeat(64))], [3, `sha256:${"e".repeat(64)}`], [4, "foreign-project"], [5, "foreign-service"]] as const) {
+  for (const [index, replacement] of [[0, "bad-id"], [1, "/foreign"], [2, image.replace(/a{64}$/, "d".repeat(64))], [3, `sha256:${"e".repeat(64)}`], [4, "foreign-project"], [5, "foreign-service"]] as const) {
+    test(`refuses foreign identity field ${index} before probing or recovery`, () => {
+      const original = `${containerId}|/mochirii-reaper-gateway|${image}|${imageId}|mochirii-reaper-gateway|gateway|running|unhealthy`;
       const fields = original.split("|");
       fields[index] = replacement;
       const f = fixture({ snapshot: fields.join("|") });
       expect(f.run().exitCode).toBe(1);
       expect(f.calls()).not.toMatch(/exec |restart /);
-    }
-  });
+    });
+  }
 
+  // Four sequential shells each retain their five-second process deadline.
   test("allows three recoveries then persists the latch across later windows", () => {
     const f = fixture();
     for (let attempt = 0; attempt < 3; attempt += 1) expect(f.run().exitCode).toBe(0);
@@ -227,7 +228,7 @@ describe("private health script with synthetic Docker responses", () => {
     f.set("now", "1791652601");
     expect(f.run().exitCode).toBe(1);
     expect(f.calls().match(/^restart /gm)).toHaveLength(3);
-  });
+  }, process.platform === "win32" ? 20_000 : 5_000);
 
   test("expires older attempts within a rolling window rather than fixed buckets", () => {
     const f = fixture();
@@ -237,17 +238,19 @@ describe("private health script with synthetic Docker responses", () => {
     expect(existsSync(join(f.root, "state", "recovery-latched"))).toBe(false);
   });
 
-  test("counts failed restart requests and refuses corrupt or future state", () => {
+  test("counts failed restart requests", () => {
     const f = fixture({ "restart-result": "1" });
     expect(f.run().exitCode).toBe(1);
     expect(readFileSync(join(f.root, "state", "recovery-attempts"), "utf8")).toBe("1791651600\n");
-    for (const history of ["not-an-epoch", "1791651601", "1\n2\n3\n4"]) {
-      f.set("state/recovery-attempts", history);
-      f.set("calls", "");
+  });
+
+  for (const [i, history] of ["not-an-epoch", "1791651601", "1\n2\n3\n4"].entries()) {
+    test(`refuses corrupt or future recovery history ${i}`, () => {
+      const f = fixture({ "state/recovery-attempts": history });
       expect(f.run().exitCode).toBe(1);
       expect(f.calls()).not.toContain("restart");
-    }
-  });
+    });
+  }
 
   test("cancels recovery after a concurrent stop or container replacement", () => {
     const f = fixture({ "stop-on-exec": "1" });

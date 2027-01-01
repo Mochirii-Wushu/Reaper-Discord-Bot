@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { rename, writeFile } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 
@@ -42,8 +43,8 @@ function parseHeartbeatMs(value: string | undefined): number {
 }
 
 async function atomicPrivateWrite(path: string, body: string): Promise<void> {
-  const temporaryPath = `${path}.tmp-${process.pid}`;
-  await writeFile(temporaryPath, body, { encoding: "utf8", mode: 0o600 });
+  const temporaryPath = `${path}.tmp-${randomUUID()}`;
+  await writeFile(temporaryPath, body, { encoding: "utf8", mode: 0o600, flag: "wx" });
   await rename(temporaryPath, path);
 }
 
@@ -52,6 +53,7 @@ export class RuntimeHealthReporter {
   readonly path: string;
 
   #clock: Clock;
+  #isConnected: () => boolean;
   #currentStatus: GatewayHealthStatus = "starting";
   #resumeCount = 0;
   #sequence = 0;
@@ -62,6 +64,7 @@ export class RuntimeHealthReporter {
     path?: string;
     heartbeatMs?: number;
     clock?: Clock;
+    isConnected?: () => boolean;
     writer?: HealthWriter;
   } = {}) {
     this.path = String(options.path || "").trim();
@@ -77,6 +80,7 @@ export class RuntimeHealthReporter {
       throw new Error("Gateway health heartbeat must be 15000 through 300000.");
     }
     this.#clock = options.clock || (() => new Date());
+    this.#isConnected = options.isConnected ?? (() => true);
     this.#writer = options.writer || atomicPrivateWrite;
   }
 
@@ -91,14 +95,17 @@ export class RuntimeHealthReporter {
     this.#currentStatus = status;
     if (!this.enabled) return Promise.resolve();
 
+    const observedAt = this.#clock().toISOString();
+    const resumeCount = this.#resumeCount;
+    const observedStatus = status === "ready" && !this.#isConnected() ? "disconnected" : status;
     this.#tail = this.#tail.then(async () => {
       this.#sequence += 1;
       const document: GatewayHealthDocument = {
         schemaVersion: 1,
-        status: this.#currentStatus,
-        observedAt: this.#clock().toISOString(),
+        status: observedStatus,
+        observedAt,
         sequence: this.#sequence,
-        resumeCount: this.#resumeCount,
+        resumeCount,
       };
       await this.#writer(this.path, `${JSON.stringify(document)}\n`);
     });
@@ -117,9 +124,11 @@ export class RuntimeHealthReporter {
 
 export function createRuntimeHealthReporter(
   env: NodeJS.ProcessEnv = process.env,
+  isConnected?: () => boolean,
 ): RuntimeHealthReporter {
   return new RuntimeHealthReporter({
     path: env.REAPER_HEALTH_STATE_PATH,
+    isConnected,
     heartbeatMs: parseHeartbeatMs(env.REAPER_HEALTH_HEARTBEAT_MS),
   });
 }
@@ -132,14 +141,15 @@ export function validateGatewayHealthDocument(
   }
   const candidate = value as Partial<GatewayHealthDocument>;
   if (
-    candidate.schemaVersion !== 1 ||
+    Object.keys(candidate).length !== 5 || candidate.schemaVersion !== 1 ||
     typeof candidate.status !== "string" ||
     !VALID_STATUSES.has(candidate.status as GatewayHealthStatus) ||
     typeof candidate.observedAt !== "string" ||
     !Number.isFinite(Date.parse(candidate.observedAt)) ||
-    !Number.isInteger(candidate.sequence) ||
+    new Date(candidate.observedAt).toISOString() !== candidate.observedAt ||
+    !Number.isSafeInteger(candidate.sequence) ||
     Number(candidate.sequence) < 1 ||
-    !Number.isInteger(candidate.resumeCount) ||
+    !Number.isSafeInteger(candidate.resumeCount) ||
     Number(candidate.resumeCount) < 0
   ) {
     throw new Error("Gateway health document is malformed.");

@@ -19,6 +19,10 @@ export function verifyDiscordSignature(
 ): boolean {
   const signatureHeader = req.headers.get("x-signature-ed25519") || "";
   const timestampHeader = req.headers.get("x-signature-timestamp") || "";
+  if (
+    !/^[1-9]\d{9}$/.test(timestampHeader) || !Number.isFinite(nowMs) ||
+    signatureHeader.length !== 128 || publicKey.length !== 64
+  ) return false;
   const signature = hexToBytes(signatureHeader);
   const key = hexToBytes(publicKey);
   const timestampMs = Number(timestampHeader) * 1000;

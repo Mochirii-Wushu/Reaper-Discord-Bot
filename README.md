@@ -121,8 +121,8 @@ true. Reaper does not publish to Instagram. The Mochirii website moderator
 workflow creates and publishes Instagram queue items after approval.
 
 The Gateway rollback client is compiled but inert by default. Only the exact
-value `REAPER_GALLERY_GATEWAY_ROLLBACK_ENABLED=true` permits guild-command
-registration or `/submit` handling, and the gate is checked before Gallery
+value `REAPER_GALLERY_GATEWAY_ROLLBACK_ENABLED=true` permits rollback
+`/submit` handling, and the gate is checked before Gallery
 configuration, serialization, HMAC creation, or network access. It uses the
 same four-header, body-bound HMAC-SHA256 v1 wire contract as the Reaper-owned
 Edge signer and validates the exact fourteen-field payload before signing.
@@ -142,13 +142,12 @@ packet succeeds. No source check or local flag changes provider state.
 2. Create `.env.local` from `.env.example` and fill secret values locally or in
    the bot host secret manager. Never commit real values.
 
-3. Only a separately approved command-registration task may run the legacy
-   guild registration command. It is unnecessary for minimal member notices or
-   Website-selected spotlight announcements:
-
-   ```sh
-   bun run register:guild
-   ```
+3. Compare a sanitized local guild command snapshot with `bun run commands:diff`.
+   With no arguments it uses the dated names-only observation. The optional
+   argument is a local JSON array of command metadata. Neither mode registers
+   commands or reads credentials. The obsolete bulk registration entry point
+   always exits with an error. Verify the option diff, unknown entries,
+   ownership, and a reversible per-ID plan before separate guild approval.
 
 4. For separately approved local development only:
 
@@ -185,7 +184,7 @@ channel configuration and anonymous winner-reader contract are documented in
 - `DISCORD_GALLERY_INGEST_HMAC_ACTIVE_KEY_ID`
 
 The welcome DM worker only needs `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, and
-optional `WELCOME_DM_ENABLED`. Gallery command registration and the inactive
+explicit `WELCOME_DM_ENABLED=true`. The inactive
 rollback `/submit` Gateway reference require the explicit rollback gate, exact
 Discord authorization context, attachment-origin allowlist, and bounded HMAC
 key set. The
@@ -244,7 +243,7 @@ The manual image publisher is separate from host deployment and activation.
   results are not live deployment evidence.
 - Discord Developer Portal Interactions Endpoint URL remains provider-managed
   and is not recorded in this repository.
-- Command registration is a separate approved legacy/Gallery operation; it is
+- Command registration is a separately gated operation; it is
   not a prerequisite for the minimal notice routes.
 - Keep credentials in each owner's approved runtime secret boundary. Ignored
   local development/recovery files are not production runtime dependencies.

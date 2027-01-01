@@ -3,3 +3,5 @@
 *.mjs text eol=lf
 *.ts text eol=lf
 *.yml text eol=lf
+security/redhat-release-key.txt -text
+security/redhat-rekor-key.pem -text

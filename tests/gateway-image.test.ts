@@ -212,12 +212,12 @@ describe("final image scan policy", () => {
   test("accepts a complete clean scan and findings below the release threshold", () => {
     expect(validateImageScan(cleanScan())).toEqual([]);
     expect(validateImageScan({ SchemaVersion: 2, Results: [{ Vulnerabilities:
-      ["UNKNOWN", "LOW", "MEDIUM"].map((Severity) => ({ Severity })) }] })).toEqual([]);
+      ["UNKNOWN", "LOW"].map((Severity) => ({ Severity })) }] })).toEqual([]);
   });
 
   test("rejects high/critical vulnerabilities even without a fix and secret findings", () => {
     for (const field of ["Vulnerabilities", "Secrets"]) {
-      for (const Severity of field === "Secrets" ? ["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"] : ["HIGH", "CRITICAL"]) {
+      for (const Severity of field === "Secrets" ? ["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"] : ["MEDIUM", "HIGH", "CRITICAL"]) {
         for (const fix of [{}, { FixedVersion: "" }, { FixedVersion: "synthetic-fixed-version" }]) {
           expect(validateImageScan({ SchemaVersion: 2, Results: [{ [field]: [{ Severity, ...fix }] }] }).length).toBeGreaterThan(0);
         }
@@ -322,7 +322,7 @@ describe("bounded immutable publication bundle", () => {
       expect(() => f.verify()).toThrow("SPDX");
     }
     for (const field of ["Vulnerabilities", "Secrets"]) {
-      for (const Severity of field === "Secrets" ? ["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"] : ["HIGH", "CRITICAL"]) {
+      for (const Severity of field === "Secrets" ? ["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"] : ["MEDIUM", "HIGH", "CRITICAL"]) {
         const f = bundle();
         f.setJson("scan.json", { SchemaVersion: 2, Results: [{ [field]: [{ Severity, FixedVersion: "" }] }] });
         expect(() => f.verify()).toThrow(field === "Secrets" ? "secret" : "cannot be suppressed");

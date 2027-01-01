@@ -150,7 +150,7 @@ export function exactDiscordGalleryString(
 ): string | null {
   return typeof value === "string" && value.length > 0 &&
       value.length <= maximumLength && value === value.trim() &&
-      !value.includes(FORBIDDEN_ZERO_WIDTH_NO_BREAK_SPACE)
+      !value.includes(FORBIDDEN_ZERO_WIDTH_NO_BREAK_SPACE) && !/[\u0000-\u001f\u007f]/u.test(value)
     ? value
     : null;
 }

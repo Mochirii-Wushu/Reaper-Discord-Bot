@@ -7,9 +7,9 @@
   "selfPath": "contracts/reaper-edge-source-closure.v1.json",
   "selfExcludedFromClosure": true,
   "framing": "rows ASCII-sorted by path; each row is status + NUL + path + NUL + mode + NUL + Git blob + NUL + lowercase SHA256(blob bytes) + LF",
-  "fileCount": 156,
-  "byteCount": 24158,
-  "sha256": "81ac76757afe51c9587bdaa6406ecb362bb5a0df062ba0350ca27ebc7d04559e",
+  "fileCount": 172,
+  "byteCount": 26536,
+  "sha256": "e60ed276989135856024ba0648eaf0093462d5f3c9c73b77324881c0d6b3f17b",
   "entries": [
     {
       "status": "A",
@@ -23,33 +23,33 @@
       "status": "M",
       "path": ".env.example",
       "mode": "100644",
-      "blob": "4c858a565362ea75358a717fd97e59187514ccc7",
-      "sha256": "a8d82e2505337deb3b716fe324e405e0f437a358386964864f1b861638ad6c93",
-      "byteCount": 3100
+      "blob": "308901eb0caf38645682384ebe4ed546e16805ef",
+      "sha256": "81a4bf198d9a2bed8f19be67615d6e4ed1a19a4c5244c68e8572aa3de0634318",
+      "byteCount": 3101
     },
     {
       "status": "A",
       "path": ".gitattributes",
       "mode": "100644",
-      "blob": "4846691caa48f651422885e1000fc2ea7d6fdc1c",
-      "sha256": "f09216b065eb2747f31869c46a757e69877c89ed385bc533ab82dd3cbbae16f1",
-      "byteCount": 91
+      "blob": "230a63178925497e96e727060e7fdf2b7f3e63f0",
+      "sha256": "a18c4e15718e03e5b4a72e3e6cd2553b6d1e11a3ca050269c22486d63a58085e",
+      "byteCount": 165
     },
     {
       "status": "M",
       "path": ".github/workflows/ci.yml",
       "mode": "100644",
-      "blob": "4030493f777b791675c314733fd803a5d0ae6d64",
-      "sha256": "d1b9c16a4b82ae4fb83bd4f37399ffe5a5446618d1ce6d7db4d245ab4db827a1",
-      "byteCount": 6968
+      "blob": "47b2c9a2ff33c3f787c5aaa24e4a7f7d87f8ed50",
+      "sha256": "0643bc9ef6d9cf771cbd8a34a2342a39cabb2fb00d22c25d43ccdc5036527b5d",
+      "byteCount": 7210
     },
     {
       "status": "A",
       "path": ".github/workflows/gateway-image.yml",
       "mode": "100644",
-      "blob": "2675c3ab51c11104360bc44e27e6fb0bc94a6cdd",
-      "sha256": "3f5c61794c6c6ce8a2f6bc64ed512cc9653bb5217918a0583716f77e9abfbeb6",
-      "byteCount": 15962
+      "blob": "7e93795418e502043c50e58a09044ce2168c0fd5",
+      "sha256": "44eeca710701894cc2915ffd63ac9150b820e17aa306f31c0c9a5d55ecbc5746",
+      "byteCount": 15655
     },
     {
       "status": "M",
@@ -71,17 +71,17 @@
       "status": "A",
       "path": "Dockerfile",
       "mode": "100644",
-      "blob": "1086a4ca88eb19387b36a4e4c4b90dca62118602",
-      "sha256": "7286b66b2cc731e10482d173be1fbfd6abbae59982cae8ec1b1b1a7222ff8156",
-      "byteCount": 2523
+      "blob": "76867b8d340546e281ae2865a0f02e4b414891da",
+      "sha256": "976ea28e410e7433d39522cb984d875bfcae26538c35810fafc53e858c1f1063",
+      "byteCount": 5493
     },
     {
       "status": "M",
       "path": "README.md",
       "mode": "100644",
-      "blob": "90c9527c653daa7b8361c44e9cffd428fd389f41",
-      "sha256": "cef774e545c93aefec75b1ce909a213542767a751671471ff2e7c8f63a7ecfc5",
-      "byteCount": 13815
+      "blob": "2f35a2a424b1000b93d9b91b15b1edea6c9ae471",
+      "sha256": "14560d7f56c056e913ab3dfedf5bd366cd30e95d897ea2f26373adbb981cef3b",
+      "byteCount": 13968
     },
     {
       "status": "M",
@@ -95,8 +95,8 @@
       "status": "M",
       "path": "bun.lock",
       "mode": "100644",
-      "blob": "1f75dfaf65f9dabce43053efcc834303789de323",
-      "sha256": "8efe2cc7b8df2fa82f7636b74882f3fa66cdce0af0ed45c84fc2221eb68bfadb",
+      "blob": "8bf0c70e652082107d0f689f1e651fdaf74f82d8",
+      "sha256": "302c0409b00d6a7d94c95c893d1ec9e9cd2d462636829a18377ea75375f42802",
       "byteCount": 7483
     },
     {
@@ -151,16 +151,16 @@
       "status": "A",
       "path": "contracts/gateway-image-publication.v1.json",
       "mode": "100644",
-      "blob": "21051c09cc68b3acb6cd994fba56033187553dce",
-      "sha256": "5ca646c94005a63598d3eb00054537e7db68e483617d510bb301c42d952ee29b",
+      "blob": "d90009f4b89ef746ee07e1a3a8f52f6edb4e27fc",
+      "sha256": "b21077f41e1fd72d3d0e615b5037503441d939d76541fb9d6a311bd039e31c9f",
       "byteCount": 3197
     },
     {
       "status": "M",
       "path": "contracts/gateway-release.v1.json",
       "mode": "100644",
-      "blob": "b38949987dc1d922edaed85caa986d282028bfe7",
-      "sha256": "31b405d7606d08bdd188a65e8fbc314173d8a31f80e525fb7c201c0cd7129d1e",
+      "blob": "6c1b3ae978a969f21044610208ec7c7ae416c246",
+      "sha256": "8cd1da43572d221afdcdbcff5452f3be73fceb0b291c908c39b4f36053f73734",
       "byteCount": 2068
     },
     {
@@ -199,9 +199,9 @@
       "status": "M",
       "path": "contracts/website-supabase-consumer.v1.json",
       "mode": "100644",
-      "blob": "1b78e2825ea1b67e0b805d651ceebefee228fba9",
-      "sha256": "9cf0bdf27d1e884039d47bfa6946b880a7fe66b20a336254ff2738e9990a63a6",
-      "byteCount": 3690
+      "blob": "38dc53a8eaea0bb95ae70d5fe05bf6a7d5699282",
+      "sha256": "2244e007b7e0f40d7ef9ca40bc059593f18eb01cc8ed680018dedbe9ced07dca",
+      "byteCount": 3759
     },
     {
       "status": "A",
@@ -215,9 +215,9 @@
       "status": "A",
       "path": "deploy/gateway-operations.py",
       "mode": "100644",
-      "blob": "73dcd69194e0ee4e11ddb57d70a76c9d8de43a07",
-      "sha256": "67d6778c55c0c8ec60bc24351d6aae36943bc837c974662bf88f7c3ceeecce61",
-      "byteCount": 27408
+      "blob": "5cfa80dc83a658350805961513fc8121cc9fbf1f",
+      "sha256": "0a3f304920c24b2f14074023dfa2afda04ea3be6e9064fd13661bd84d223e55f",
+      "byteCount": 30738
     },
     {
       "status": "A",
@@ -271,8 +271,8 @@
       "status": "M",
       "path": "docs/dependency-security.md",
       "mode": "100644",
-      "blob": "99630c4e320a1f33b04ce86ce541fac5d98e21a0",
-      "sha256": "7b8d31262600d09add6eb05bfa4d3346d7fa7fc0e0df97a6723520e6a10881f0",
+      "blob": "6320c07c5f22b8809ded41f663e4e7460f0d9b0e",
+      "sha256": "d7a48a3d3c595af37ccd9010b5b945d04e0212e945dc6dd22b235c4ba50cb522",
       "byteCount": 1852
     },
     {
@@ -295,25 +295,25 @@
       "status": "A",
       "path": "docs/operations/GATEWAY-ARTIFACT.md",
       "mode": "100644",
-      "blob": "6998a9d5cb9f4e08efd0b934f2ab00f365e8a9c9",
-      "sha256": "4da06fbca9783c142029a88c8a1da901e51cc92adfd7121e5d652d855b85d255",
-      "byteCount": 12174
+      "blob": "6450aac81dce698adb1b62ac145bb001d005565c",
+      "sha256": "9e1e1aac7aa3cf761c3dca560d19997e7fee2b205756498da9943ade2edda620",
+      "byteCount": 15328
     },
     {
       "status": "A",
       "path": "docs/operations/GATEWAY-DEPLOYMENT.md",
       "mode": "100644",
-      "blob": "7fcb472dd34c956c2601439a32af46e598699a17",
-      "sha256": "0df88b6ad892204029a6c7fb7b3f52340c6a006a91a3a7daf42cc23d717a5eaa",
-      "byteCount": 13876
+      "blob": "8146603ba5613b027e94047304f0b55dc0f1b87b",
+      "sha256": "bcbc100b6f1e63b18627b980c8cd55a9bbe54236ae6a181c64522dea2282efce",
+      "byteCount": 13878
     },
     {
       "status": "A",
       "path": "docs/operations/gateway-artifact.v1.json",
       "mode": "100644",
-      "blob": "bb7fd9aa6b8b9a3ccfc6f41c7070ec83b897af9e",
-      "sha256": "e571b98a2fe86b5e786ba595d3f87587ac47f1b4d6d1fa7b5c15a769c9544cef",
-      "byteCount": 2409
+      "blob": "32d354dd90650e65fa3a50e998619f962f7f13d9",
+      "sha256": "ea970cda66d0145c810397efc2017ca77a9100cbcb08079d21052693ae871218",
+      "byteCount": 5462
     },
     {
       "status": "A",
@@ -343,9 +343,9 @@
       "status": "M",
       "path": "package.json",
       "mode": "100644",
-      "blob": "5d6c038796193fdd653b737abb2d4564d1a9d528",
-      "sha256": "679e31dc3c7090e5c100e6d034c8e675774e64da4403fa08d66e8784317f5560",
-      "byteCount": 2740
+      "blob": "a183f1561e19ad7efc7814addc54e43fe1540e8f",
+      "sha256": "7293c44034bcdd523610268521e1a773f59356390ea17242647e1cf59ee1f97d",
+      "byteCount": 2792
     },
     {
       "status": "A",
@@ -375,17 +375,17 @@
       "status": "A",
       "path": "scripts/check-built-container.mjs",
       "mode": "100644",
-      "blob": "fea36794a2351851f0c402bc88eae4279f4f26cf",
-      "sha256": "c1635b4b1345ab7c5fd3d53768facdcd1404daf906b56492e34eac1a86d2b4e9",
-      "byteCount": 3841
+      "blob": "179fb1f470b405bfd0d28fd03ec1e7805e566dc8",
+      "sha256": "c5417ccf240bb40fd7ef04d40c833670cc1049ec633657feaf44dbda6cb89380",
+      "byteCount": 6035
     },
     {
       "status": "A",
       "path": "scripts/check-container-contract.mjs",
       "mode": "100644",
-      "blob": "f57026406b730313b6f0139e430e9b995c878616",
-      "sha256": "3bbe86ea98644d57cbaae377534ab230070977d87abf1dc0a088e8f6c89cfda1",
-      "byteCount": 9385
+      "blob": "e7b7b5f22af3a4a8fb833fa5bdd4a69a85585747",
+      "sha256": "1004e119d36b7d861a7cdd5ae21352a233350cd0d0b0fab58c31e766bbe9e9c7",
+      "byteCount": 12281
     },
     {
       "status": "M",
@@ -407,17 +407,17 @@
       "status": "A",
       "path": "scripts/check-gateway-image.ts",
       "mode": "100644",
-      "blob": "a3a1b546c97494cad5cde96c63dbc87f742345dd",
-      "sha256": "76eb059cfe170aa7fd4d7e22ae4faca1be6e808fb10c44755af226fbd4568e98",
+      "blob": "9a1d99ba7137282243091ecbe877692bb4828cbb",
+      "sha256": "ed543fb329f2d9a15ee91d7d9cbc45ceafdf449dedffbf8f43d14f7f830d9522",
       "byteCount": 9135
     },
     {
       "status": "M",
       "path": "scripts/check-release-readiness.ts",
       "mode": "100644",
-      "blob": "7e6c9bf4d1e869fd8e7f51a86df3b61f296acc49",
-      "sha256": "a7847eeff8588d302e1cb7a5306e25c4f5a81c3db19a5df2b41f7902b61d01e7",
-      "byteCount": 21622
+      "blob": "795dcc06f1bbec8fbd766b8b800ade7e12035a73",
+      "sha256": "0769bf0f7424afbe54255dbffbc5aefb7bac3a79a78c27dde9a1cd0448ae0fc1",
+      "byteCount": 19531
     },
     {
       "status": "M",
@@ -429,11 +429,19 @@
     },
     {
       "status": "A",
+      "path": "scripts/command-diff.ts",
+      "mode": "100644",
+      "blob": "cf3c661fd8ad178f5ecb8b48bdebab2642090560",
+      "sha256": "26a1248baa9093d7e167eef4c5563adaede38a4cb6b2bda4dad414a179658be3",
+      "byteCount": 1066
+    },
+    {
+      "status": "A",
       "path": "scripts/gateway-image-publication.ts",
       "mode": "100644",
-      "blob": "0f93bfcc8f284cfc2f7d1ec31f43861efb32abab",
-      "sha256": "b77ab1b2d038ce2a9c5d1e466fc54882f3687a9db236eb7cda2fd4c3c430b746",
-      "byteCount": 11427
+      "blob": "f40260710a261578fca4c5d629d3a8d703aa0fde",
+      "sha256": "0dd37cc9dbc81625db90dd10d2ac418ca36cdcda397a9c04f99de45021ee2d3a",
+      "byteCount": 11437
     },
     {
       "status": "A",
@@ -461,11 +469,35 @@
     },
     {
       "status": "A",
+      "path": "scripts/verify-runtime-inputs.mjs",
+      "mode": "100644",
+      "blob": "5ff92723004f44d9e2929061f93e0ea6ac0ff083",
+      "sha256": "864b8c05b6587ff9e212d906d17e989c5a5d133f63692a2e3f583baced19567d",
+      "byteCount": 4276
+    },
+    {
+      "status": "A",
       "path": "security/dependency-audit-exceptions.v1.json",
       "mode": "100644",
       "blob": "9e53e6fdd5dcd4ef6aee5f6f89d7bcff7495091c",
       "sha256": "a0f2d62da55fc7cef7c3910324858402c7fedc5083fd71634d335e9ac24079e4",
       "byteCount": 106
+    },
+    {
+      "status": "A",
+      "path": "security/redhat-rekor-key.pem",
+      "mode": "100644",
+      "blob": "17996d9a8697440b427adfd2d22099a06a9f94b8",
+      "sha256": "f3f6d71a0eab2bf262eaf233decbd0c4abe37a9a976ca63bc2dbed64db0e29c5",
+      "byteCount": 215
+    },
+    {
+      "status": "A",
+      "path": "security/redhat-release-key.txt",
+      "mode": "100644",
+      "blob": "4d6eae121da922c2e02d0435e544ed5777c74913",
+      "sha256": "2d43fc0ec7f773a75b5d4ae70c1c0b93c6ddc4a8f2ef9fd81b2589076032e80c",
+      "byteCount": 922
     },
     {
       "status": "A",
@@ -476,28 +508,36 @@
       "byteCount": 9572
     },
     {
+      "status": "M",
+      "path": "src/command.ts",
+      "mode": "100644",
+      "blob": "28f5dcd6cd5e08f26d10716ec0f03915785a6fd0",
+      "sha256": "cffc34360608d7cf290072b2a6fbb173f4e613a3d291d4e3b0c38b40f7f8301c",
+      "byteCount": 987
+    },
+    {
       "status": "A",
       "path": "src/community-notices.ts",
       "mode": "100644",
-      "blob": "d499575da857a5d94d5f161f8444c709a4d8c954",
-      "sha256": "71610083c30ff51502f88c31b5e3d90466c8821c521667bd3fdaed179f7b7420",
-      "byteCount": 11422
+      "blob": "673bb69674fd54892b93ab54d148b4ec19775bb9",
+      "sha256": "5ed68f659638e10e07b868604fa9ca45fe4302871b07d0caac9c7a937f20b057",
+      "byteCount": 12672
     },
     {
       "status": "M",
       "path": "src/config.ts",
       "mode": "100644",
-      "blob": "a640d017ebf1eb7c249a53e4fe048f65a1d220c3",
-      "sha256": "c02b18a11cabafe88fc9e9c4203e4139fad42f14625f0b46741066cbc40f5b11",
-      "byteCount": 9788
+      "blob": "0c91690d17fa16f9aa601cee5c76abb0be9ca9df",
+      "sha256": "7a49ec5c23f920bdf6b42d1e5f46b7adb5e2acfad7f5befbc74907db3e8d1a93",
+      "byteCount": 9958
     },
     {
       "status": "A",
       "path": "src/gallery-ingest-auth.ts",
       "mode": "100644",
-      "blob": "3e2ae59a127559f2fe2a0b186329293a59d279ff",
-      "sha256": "97104117e9e856cfd4241edc535b0e735f0721baebe6f76b8a356ec4d021e1f4",
-      "byteCount": 13804
+      "blob": "55a8d186e00ebfa064b71dc61ae0f3af8ed4e65c",
+      "sha256": "17917ff487bb80c7bb51a5ace126769e0f5606be5209386ace838fd4b08e58c4",
+      "byteCount": 13845
     },
     {
       "status": "A",
@@ -511,17 +551,17 @@
       "status": "A",
       "path": "src/healthcheck.ts",
       "mode": "100644",
-      "blob": "8d89b3ef8d930494177f56fc134cfec2c554a9a8",
-      "sha256": "806efaee40c56265dbc021bae9a2dfb6802f923bae1a979104845b67ea865457",
-      "byteCount": 1804
+      "blob": "dad4e0176f43cc28d1ed6864fd5dd373e44821a0",
+      "sha256": "c79a043322d6398c9a8728801799fccd0f462e97790cdbaff295d1ba1882549b",
+      "byteCount": 2175
     },
     {
       "status": "M",
       "path": "src/index.ts",
       "mode": "100644",
-      "blob": "fc063a934d1300944d0fb681d461470314e8dda2",
-      "sha256": "c6ac1506141387bcd53005e10624eaf3aabf77c6af31e2b5023137d29f4b8971",
-      "byteCount": 8212
+      "blob": "4c38448cbab3a04122eefd84962dc5a9d3f69471",
+      "sha256": "a2b70116a342e5f2efbb0e066b8e42bfed976a883b8b1b9bc3748fb10d05a095",
+      "byteCount": 9136
     },
     {
       "status": "A",
@@ -543,17 +583,25 @@
       "status": "A",
       "path": "src/notice-transport.ts",
       "mode": "100644",
-      "blob": "3b4046565ea2636be8926c430c996c03f289daa2",
-      "sha256": "7878baae41fbca530a5c0653c28f56b23d4bd668b0060158ceed3ae17c4fb27c",
-      "byteCount": 2161
+      "blob": "b88213cfd6e67a0d931bc99208b46e1c5b6a79df",
+      "sha256": "1f30a6efb5a8926d277d5e0d94e56d9aa46fd72ff309a9a3dff9db5a9a624866",
+      "byteCount": 3782
     },
     {
       "status": "M",
       "path": "src/pending-verification.ts",
       "mode": "100644",
-      "blob": "91cfcff7d6afd5ed6879c2ec3ba33e5ba09bf9e2",
-      "sha256": "cfaa5eea00ea9feac7922f89fcd590f9d5d605cfabb9ce1fc107aaa05d8e80e9",
-      "byteCount": 11695
+      "blob": "3042c9213bb3a87dab2f62bfcdde25a74bc7decd",
+      "sha256": "e7581013381cd770365f531df31fa21c12f9181d466a3e802e6db605a4e4c4a0",
+      "byteCount": 12799
+    },
+    {
+      "status": "M",
+      "path": "src/register-commands.ts",
+      "mode": "100644",
+      "blob": "a73da208cc9bcb57517f4e16df7352c80b352508",
+      "sha256": "2754ad50950ad72fb7c37e436d45195c8ea5e57d6b0b97ee86aeced65aa24e21",
+      "byteCount": 85
     },
     {
       "status": "A",
@@ -565,11 +613,27 @@
     },
     {
       "status": "M",
+      "path": "src/runtime-health.ts",
+      "mode": "100644",
+      "blob": "461e3ce681751e643cc3095c25cefd2b80eb4af5",
+      "sha256": "87afefbb9efde9fc45fdb72469c58a8b8eb322590b81ebb136efaed13d887602",
+      "byteCount": 4764
+    },
+    {
+      "status": "A",
+      "path": "src/spotlight-delivery.ts",
+      "mode": "100644",
+      "blob": "803c9c3182a93741cce3f4ad82f0a694fd224bce",
+      "sha256": "c149b0d01febc0033ad6df229971c77a5f564b61122f38179f9fa1985bf6cb71",
+      "byteCount": 3226
+    },
+    {
+      "status": "M",
       "path": "src/submit.ts",
       "mode": "100644",
-      "blob": "33da8a6ef04431ae8dd6fed12a99d3508b63af7a",
-      "sha256": "fb43f98a094ec3d16feb2aa8be3df3615669cc62e1a3d7651bc961737b68d362",
-      "byteCount": 6085
+      "blob": "86bced7da2324b75c9ef67f116fbc02e1b9d5dc1",
+      "sha256": "754c99d7183eb491cf062786b9a70dd1cc43dc06ad02b618f2a8e9a6a710d7df",
+      "byteCount": 7562
     },
     {
       "status": "M",
@@ -580,12 +644,20 @@
       "byteCount": 14203
     },
     {
+      "status": "M",
+      "path": "src/welcome.ts",
+      "mode": "100644",
+      "blob": "5d6d30642cb09e1dc6ac4617f4345756cd0ee4da",
+      "sha256": "7f100cc0604eed4444a56e698fb13031aa4bddbc61c755f2f76ff85ea5987444",
+      "byteCount": 1747
+    },
+    {
       "status": "A",
       "path": "supabase/functions/_shared/bounded-request-body.ts",
       "mode": "100644",
-      "blob": "926ac7d128373af4571a04b5a5b10ae489ec3241",
-      "sha256": "76012dec27ed42516a385142859b6da04dbdaedda176bc939e29c2d213fd439f",
-      "byteCount": 2629
+      "blob": "b6e59bf6594234c24ad87fee7c8997f79bf20ae9",
+      "sha256": "e166102427ff9e04d874110d6a813e11c27c3c47c1d5e404c3cf2b0022006367",
+      "byteCount": 2942
     },
     {
       "status": "A",
@@ -594,6 +666,14 @@
       "blob": "1c2c4faacc7bf303339125118d7f5a115ce5a7a6",
       "sha256": "fb5e6bab5913f5fbe3f1a7f7c76e19fb95b75fcd26ca6d52f4e5167e677270d4",
       "byteCount": 2223
+    },
+    {
+      "status": "A",
+      "path": "supabase/functions/_shared/command-registry.ts",
+      "mode": "100644",
+      "blob": "17889ebd209677a703d3dce53fb3d9540351eb99",
+      "sha256": "c5aa813fe0ef3148424d11d517e14119b7ca6cb6d07739a3eb2e39f00d736dfe",
+      "byteCount": 4562
     },
     {
       "status": "A",
@@ -639,17 +719,17 @@
       "status": "A",
       "path": "supabase/functions/_shared/discord-interaction-helpers.ts",
       "mode": "100644",
-      "blob": "bb7392e4d184f2b163f23b55b1a435034386c466",
-      "sha256": "939531564a103dbf32cf5ec55a215d9b21ca177d4d7e0f593e55a8aa6e24c3b4",
-      "byteCount": 11271
+      "blob": "5771cd26694884b5a280d4bf541c862a0614ba06",
+      "sha256": "36a699f8730c31ee14e6fdac73dee8ba5c667066e6f9df5e129dcba57e20c66f",
+      "byteCount": 13008
     },
     {
       "status": "A",
       "path": "supabase/functions/_shared/discord-interaction-helpers_test.ts",
       "mode": "100644",
-      "blob": "f484e0c1cafb47dd1534f9839ffbd755f4e007c7",
-      "sha256": "9f1c6d57fcb4b8502f2a134cc0f49b0ee1d4030d20a5069832ef70ad47598126",
-      "byteCount": 10713
+      "blob": "29f0090294a9eb5a7a5c40dd571b6b17b3bdb9c9",
+      "sha256": "8cd436ef5012a6f8eaef217d09f322bd5a688ccbca61e33ee5360f5e9e357132",
+      "byteCount": 12913
     },
     {
       "status": "A",
@@ -671,9 +751,9 @@
       "status": "A",
       "path": "supabase/functions/_shared/discord-signature.ts",
       "mode": "100644",
-      "blob": "7adbdb4cf0f5aa9434961f1e90e1819973e78717",
-      "sha256": "928573bec53614c1ea80eb17bcb6b8479b78753dc21c5fa4a3905b405ebeaf00",
-      "byteCount": 1456
+      "blob": "82bd14945c28aa0011d42bba4f10323e4c110d69",
+      "sha256": "0d862f34db5384286d047155ecc0741b9ee2e7dc1aade6fcc1b8f3fc0e238c66",
+      "byteCount": 1615
     },
     {
       "status": "A",
@@ -687,9 +767,9 @@
       "status": "A",
       "path": "supabase/functions/_shared/edge-tests.ts",
       "mode": "100644",
-      "blob": "f261a8d16e28b96fd2415f9693d5f313ae53c2f3",
-      "sha256": "82f6ab21677d024260d7f3b78dee041eb9c7b4577415d7641438e75c4ecefbc1",
-      "byteCount": 15644
+      "blob": "cb549c77be7b1e285826cd26e04a3f160af2d164",
+      "sha256": "5b46f51a4e12f328992ce6b2fac6f61c956b9fb04b4e849ec2c04d50543be3cd",
+      "byteCount": 15736
     },
     {
       "status": "A",
@@ -727,17 +807,17 @@
       "status": "A",
       "path": "supabase/functions/_shared/pending-verification-containment.ts",
       "mode": "100644",
-      "blob": "2460846f95a7fd971ddf33a89be7acd12eff1b45",
-      "sha256": "9cbcf67fe19e81cc9b3d2c5b8ac31a510f56a919bde3af28d1399bf37dd2d153",
-      "byteCount": 28354
+      "blob": "2e78453f1d56282c1af4dca059705be790cdd34b",
+      "sha256": "9a021f115f5f31563f789c63c64494ddcff037c0191609b2153c7d513eea76db",
+      "byteCount": 29779
     },
     {
       "status": "A",
       "path": "supabase/functions/_shared/pending-verification-containment_test.ts",
       "mode": "100644",
-      "blob": "72cbc8d9e0ef8cd6c7e91483917964be42a92d6b",
-      "sha256": "106563638560c9291336fa54cf4fbdb8090de4f4b559d2396cb691d02b5438ce",
-      "byteCount": 14536
+      "blob": "0ec744ce81cf931916f3e15b0cb4706f6599cb73",
+      "sha256": "99484d0b9ae82d2c361dda5f2200fb3321b725117b4e9e0fd0823d268104fe38",
+      "byteCount": 16314
     },
     {
       "status": "A",
@@ -799,9 +879,9 @@
       "status": "A",
       "path": "supabase/functions/_shared/reaper-rank-sync-workflow.ts",
       "mode": "100644",
-      "blob": "f373fba246ff1c2f7712a0b6dfabe9e5ff644b6a",
-      "sha256": "d44f2078c1b5ebbc78ad9aae5392faa5953530bfd20242502d51f7ec050ae917",
-      "byteCount": 7443
+      "blob": "ee5d23efe1927ac6fa62b9d9d308c03edf9df245",
+      "sha256": "57abb2206fdbd4ce61280e5d048429e11c0cbc3e9e575ead6d52d8b733eeefbf",
+      "byteCount": 7858
     },
     {
       "status": "A",
@@ -813,11 +893,43 @@
     },
     {
       "status": "A",
+      "path": "supabase/functions/_shared/review-interactions.ts",
+      "mode": "100644",
+      "blob": "9fb4788f36b239c7703b2a77937d8a3f2078a4fb",
+      "sha256": "aedb625268d85c847663332f7728e62bfb278392128b17ae6585272bfc76e6cb",
+      "byteCount": 13712
+    },
+    {
+      "status": "A",
+      "path": "supabase/functions/_shared/review-interactions_test.ts",
+      "mode": "100644",
+      "blob": "9c647e2c6c6834236eda0c0d605058a678f18c11",
+      "sha256": "24cc81d87180896a0440231023364434d473739954092bd6e8489af1001fd6db",
+      "byteCount": 14350
+    },
+    {
+      "status": "A",
       "path": "supabase/functions/_shared/runtime-config.ts",
       "mode": "100644",
       "blob": "c63968c0002325de55027b2b0c394886d2c6a36c",
       "sha256": "4f8a845a6d2aaa38a0ddb2523059b315f43e2f362f34710321eb9987138d7cfc",
       "byteCount": 12670
+    },
+    {
+      "status": "A",
+      "path": "supabase/functions/_shared/scheduled-advance.ts",
+      "mode": "100644",
+      "blob": "d5623ac4a61e8a24df12eedec6261fe40f52051b",
+      "sha256": "719b0d7b4e8c72ea452783c206a752449643358f41eb008085d1ca505c785a52",
+      "byteCount": 5202
+    },
+    {
+      "status": "A",
+      "path": "supabase/functions/_shared/scheduled-advance_test.ts",
+      "mode": "100644",
+      "blob": "daf33e154587f2d522c92c62c9c9f1027a685d7e",
+      "sha256": "bbc30302ec9168e78c3557a50391a0d24a208726476f067d322b3b69bff5a2e4",
+      "byteCount": 6169
     },
     {
       "status": "A",
@@ -999,9 +1111,9 @@
       "status": "A",
       "path": "supabase/functions/reaper-discord-interactions/index.ts",
       "mode": "100644",
-      "blob": "af059b36ed7cef4ce5bc281311fc20e2a2e90e57",
-      "sha256": "56f349ed40acf0adcc8ae4d2dd2a95e471c4d9cf8f474fae490aadcbe8639fbe",
-      "byteCount": 42615
+      "blob": "ec25be1c4fb8642a1958b2156f1aa18901cecf6e",
+      "sha256": "9c9849bdad7bf6db648f83598b2dd2b607f38e1a81d1d67c89dbde0bfd2fc713",
+      "byteCount": 43430
     },
     {
       "status": "A",
@@ -1111,9 +1223,9 @@
       "status": "M",
       "path": "tests/command.test.ts",
       "mode": "100644",
-      "blob": "b2783115f56d44c5b0c226504dea70dd6b5a5096",
-      "sha256": "acfd1156d1a99c3afe9c4e0a686d9a3c7336655cbaed9f3156d88e800056720a",
-      "byteCount": 1167
+      "blob": "7dee88b78ca3050cda928c7fc02e2de2f5f79959",
+      "sha256": "2bb5da8fb6abf97730c0c6d758421f873587c1ae97f09ed2701ab3f733a934c5",
+      "byteCount": 2060
     },
     {
       "status": "A",
@@ -1127,9 +1239,9 @@
       "status": "A",
       "path": "tests/container-contract.test.ts",
       "mode": "100644",
-      "blob": "34239cac0d95cd25a53618e7b459dae746c5199c",
-      "sha256": "26a02b1a90f2a2918377ec042c988f08fa983295a1e0f3b43490db6dd3e140ed",
-      "byteCount": 3372
+      "blob": "050b4902548037feb57a496a576328cb2962a271",
+      "sha256": "f831ccd337a66778eac3a837eff0fa0e8c96eeef64bae12e1dd531130483be59",
+      "byteCount": 5662
     },
     {
       "status": "A",
@@ -1151,9 +1263,9 @@
       "status": "A",
       "path": "tests/gateway-deployment.test.ts",
       "mode": "100644",
-      "blob": "ddad990fac9329a0778108afba3448b019fce06a",
-      "sha256": "231bf3bb7e2bd674944c9bf11f353f432ecc5e22273e40acb6e04f3734e368d2",
-      "byteCount": 13564
+      "blob": "5e2f38cd6af969a35bbe89fe9204d36c86be2ea6",
+      "sha256": "8ee933d392161e697e0ed25eb9f9c18bcb61889ee2b6494d7b272f2b1c54e62b",
+      "byteCount": 13726
     },
     {
       "status": "A",
@@ -1167,17 +1279,17 @@
       "status": "A",
       "path": "tests/gateway-image.test.ts",
       "mode": "100644",
-      "blob": "114c30c04bfc5f1263683a8e016378e942d68e64",
-      "sha256": "86007c142da212b73e39b992da30a491c72db0c29c1a1d2f62685a8beb7edf4a",
-      "byteCount": 56897
+      "blob": "cc947e2bb90e8edd379c9129d49c814114ff36c9",
+      "sha256": "f5778fbcfef1d3ace8db377cc5d27f78b4c5931f96129b3facd0243a73f94cb4",
+      "byteCount": 56907
     },
     {
       "status": "A",
       "path": "tests/gateway-operations.test.py",
       "mode": "100644",
-      "blob": "90816665c0b0ce0753b78591d1fa01deda2d4b79",
-      "sha256": "2572d359ba715296fd890f22616e5f4420c777c6d9811993472cc4f07583d1ba",
-      "byteCount": 42108
+      "blob": "839ce1e4b288f116a576b68477d85962aa779863",
+      "sha256": "a06feeee687948bd0d5d391b93587fc524309dc8ba70310be89fbb2bf0ac45f7",
+      "byteCount": 45601
     },
     {
       "status": "M",
@@ -1199,9 +1311,9 @@
       "status": "A",
       "path": "tests/notice-config.test.ts",
       "mode": "100644",
-      "blob": "f4362f175400f0ecb4e3edf2f8803e50a2c1d6c7",
-      "sha256": "e56e6e3239cac832004093eff70ae405879e7bcbc9e646935ce76189605e0e45",
-      "byteCount": 2214
+      "blob": "3793ddecb84b25f68ea50a30d0aa55adb2359ed2",
+      "sha256": "ce4d312b4ea8062baeb2a4890b0fd95ff73c290747b48ed18baf7cf950e85e1a",
+      "byteCount": 3085
     },
     {
       "status": "A",
@@ -1215,33 +1327,49 @@
       "status": "A",
       "path": "tests/notice-lifecycle.test.ts",
       "mode": "100644",
-      "blob": "bb4a611b2d3cacbfe19d8f961c5551ac3c02272d",
-      "sha256": "e296864bf809407de4e3214c081000f8a9bd1d99e70faa6f580bdd8dc5d811bf",
-      "byteCount": 4121
+      "blob": "6015ee381cb4c636a0cb1552aae0f9c13d4a77cd",
+      "sha256": "56ec744c91fc93cda561e6bef1cb23820122e518252cb5e742175371abecf51d",
+      "byteCount": 7436
     },
     {
       "status": "A",
       "path": "tests/notice-transport.test.ts",
       "mode": "100644",
-      "blob": "cd644d6d833488e330e48872b546df1d0e76c65a",
-      "sha256": "4736bdb469a8eb38203ba8f18da956eee8642fc161a32c53a7579dae14e759a1",
-      "byteCount": 4361
+      "blob": "32f6f45454206cab72594dd01029c73ac21d070f",
+      "sha256": "8fefb108658448408b5d8ffad6b7535b1d40658953b329972ad02d7d91802e23",
+      "byteCount": 5034
     },
     {
       "status": "M",
       "path": "tests/pending-verification.test.ts",
       "mode": "100644",
-      "blob": "93c20854d3de655a41c6a0b9f4e825d899db491f",
-      "sha256": "047574e6e7ebf447d075cca03d1ce52239e5f13afd8b87b83465b7683e958046",
-      "byteCount": 19160
+      "blob": "21bdc0732f90bae8eb610349137ec12ab06ca593",
+      "sha256": "43f33f3d385139b0a553e44609ac17d68a6a333bbc2ff6a75471a3ddcf723266",
+      "byteCount": 20717
+    },
+    {
+      "status": "M",
+      "path": "tests/runtime-health.test.ts",
+      "mode": "100644",
+      "blob": "c988d808c9cb9010c8591e6ac01e93e9755c9177",
+      "sha256": "1d32ba94dbfffd2c0fd39443943a46cca77c49915932ad511d50a410bfbde63b",
+      "byteCount": 3524
+    },
+    {
+      "status": "A",
+      "path": "tests/spotlight-delivery.test.ts",
+      "mode": "100644",
+      "blob": "053eaab1bd1c60e504b3bf0d1000fcb28ac1999e",
+      "sha256": "eb405864a2ce3f7bef23d8e9d6c90e6a760560d7adef7f659f75c5691c737db1",
+      "byteCount": 2260
     },
     {
       "status": "M",
       "path": "tests/submit.test.ts",
       "mode": "100644",
-      "blob": "364b24311e41e865b3a9f162091f2e2b45933a23",
-      "sha256": "b779fe1aca119f63bdda87a8f153e52d69e21b6178ac94ec7911248f43666b65",
-      "byteCount": 10363
+      "blob": "7f3c25d22bc2037e74da37367b56e8b6f0908848",
+      "sha256": "6aa6570ff20f558d2574270e4c582ccb15098396bc614f494b6f9e8ca095b316",
+      "byteCount": 13418
     },
     {
       "status": "M",
@@ -1255,9 +1383,9 @@
       "status": "M",
       "path": "tests/welcome.test.ts",
       "mode": "100644",
-      "blob": "78e663a04ad5012b161712dc57849e569e19195c",
-      "sha256": "3a4108682266c94871d832eec7821ff1569caaa8c9276207587f3bbb43b01692",
-      "byteCount": 3965
+      "blob": "2dcbde815c720b50564e895aca05df6642c5bc32",
+      "sha256": "944a0df43eb05caaa3de7d48f93c3e6ee4faa6582d098ebbc557788cbbb6750f",
+      "byteCount": 4492
     }
   ]
 }

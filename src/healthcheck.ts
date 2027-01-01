@@ -1,3 +1,4 @@
+import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { validateGatewayHealthDocument } from "./runtime-health.js";
@@ -17,11 +18,12 @@ async function assertContainerReady(): Promise<void> {
     maximumAgeMs > 900_000
   ) throw new Error("Gateway readiness age is invalid.");
 
-  const handle = await open(path, "r");
+  const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const metadata = await handle.stat();
     if (
-      !metadata.isFile() || metadata.size < 2 ||
+      !metadata.isFile() || metadata.nlink !== 1 || metadata.size < 2 ||
+      (process.platform !== "win32" && (metadata.uid !== process.getuid?.() || (metadata.mode & 0o777) !== 0o600)) ||
       metadata.size > MAX_HEALTH_DOCUMENT_BYTES
     ) throw new Error("Gateway readiness file is invalid.");
     const buffer = Buffer.alloc(metadata.size);
@@ -34,6 +36,9 @@ async function assertContainerReady(): Promise<void> {
       throw new Error("Gateway readiness encoding is invalid.");
     }
     const document = validateGatewayHealthDocument(JSON.parse(source));
+    if (JSON.stringify(document) + "\n" !== source) {
+      throw new Error("Gateway readiness encoding is not canonical.");
+    }
     const ageMs = Date.now() - Date.parse(document.observedAt);
     if (document.status !== "ready" || ageMs < 0 || ageMs > maximumAgeMs) {
       throw new Error("Gateway readiness is stale or not ready.");

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { loadCommunityNoticeConfig } from "../src/config.js";
+import { loadCommunityNoticeConfig, loadConfig } from "../src/config.js";
 import { SYNTHETIC_DISCORD_IDS as ids } from "./discord-fixtures.js";
 
 const enabled = {
@@ -14,6 +14,15 @@ describe("community notice configuration", () => {
     expect(loadCommunityNoticeConfig({}).welcomeChannelId).toBeNull();
     expect(loadCommunityNoticeConfig({}).spotlightUrl).toBeNull();
   });
+  test("never enables a legacy welcome DM by omission or ambiguous flags", () => {
+    const env = { DISCORD_GUILD_ID: ids.guild, DISCORD_BOT_TOKEN: "synthetic" };
+    expect(loadConfig(env).welcomeDmEnabled).toBe(false);
+    expect(loadConfig({ ...env, WELCOME_DM_ENABLED: "true" }).welcomeDmEnabled).toBe(true);
+    for (const flag of ["yes", "1", "FALSE", "tru"]) {
+      expect(() => loadConfig({ ...env, WELCOME_DM_ENABLED: flag })).toThrow();
+      expect(() => loadCommunityNoticeConfig({ ...enabled, WELCOME_DM_ENABLED: flag })).toThrow();
+    }
+  });
   test("accepts the fixed reader and explicit routes", () => {
     expect(loadCommunityNoticeConfig(enabled).welcomeChannelId).toBe(ids.galleryChannel);
     expect(loadCommunityNoticeConfig(enabled).spotlightChannelId).toBe(ids.otherChannel);
@@ -21,6 +30,11 @@ describe("community notice configuration", () => {
   test("rejects simultaneous DM and public welcome", () => {
     expect(() => loadCommunityNoticeConfig({ ...enabled, WELCOME_DM_ENABLED: "true" })).toThrow();
     expect(() => loadCommunityNoticeConfig({ ...enabled, WELCOME_DM_ENABLED: undefined })).toThrow();
+  });
+  test("malformed endpoints never echo configuration in diagnostics", () => {
+    for (const key of ["DISCORD_API_ORIGIN", "REAPER_SPOTLIGHT_WINNER_URL"]) {
+      expect(() => loadCommunityNoticeConfig({ ...enabled, [key]: "invalid private input" })).toThrow(/Community .+ invalid\./u);
+    }
   });
   test("rejects invalid enable flags, routes and endpoint alterations", () => {
     for (const patch of [

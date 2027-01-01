@@ -197,6 +197,47 @@ class StorageCapacityTests(unittest.TestCase):
             fixture.capacity.side_effect = [SimpleNamespace()]
             self.assertFalse(ops.storage_capacity(fixture.gateway, fixture.operations))
 
+    def test_observer_readonly_gateway_requires_exact_worker_proof(self):
+        for proven in (True, False):
+            with self.subTest(proven=proven), self.fixture() as f, mock.patch.object(ops, "gateway_mount_writable", return_value=proven) as probe:
+                f.capacity.side_effect = [SimpleNamespace(**dict(f.volume, f_flag=getattr(ops.os, "ST_RDONLY", 1))), SimpleNamespace(**f.volume)]
+                f.metadata.side_effect = [f.gateway_info]*3 + [f.operations_info]*2
+                f.descriptor.side_effect = [f.gateway_info]*3 + [f.operations_info]*2
+                self.assertEqual(ops.storage_capacity(f.gateway, f.operations, IMAGE), proven)
+                probe.assert_called_once_with(f.gateway, IMAGE, (1, 11))
+
+    def test_observer_readonly_own_state_stays_unhealthy(self):
+        with self.fixture() as f, mock.patch.object(ops, "gateway_mount_writable", return_value=True) as probe:
+            f.capacity.side_effect = [SimpleNamespace(**f.volume), SimpleNamespace(**dict(f.volume, f_flag=getattr(ops.os, "ST_RDONLY", 1)))]
+            self.assertFalse(ops.storage_capacity(f.gateway, f.operations, IMAGE))
+            probe.assert_not_called()
+
+    def test_post_probe_identity_change_stays_unhealthy(self):
+        with self.fixture() as f, mock.patch.object(ops, "gateway_mount_writable", return_value=True):
+            f.capacity.side_effect = [SimpleNamespace(**dict(f.volume, f_flag=getattr(ops.os, "ST_RDONLY", 1)))]
+            f.metadata.side_effect = [f.gateway_info, f.gateway_info, SimpleNamespace(**dict(vars(f.gateway_info), st_ino=99))]
+            f.descriptor.side_effect = [f.gateway_info]*3
+            self.assertFalse(ops.storage_capacity(f.gateway, f.operations, IMAGE))
+
+    def test_pinned_worker_mount_attestation(self):
+        gateway = Path("/synthetic/gateway")
+        immutable = "sha256:" + "b"*64
+        container_id = "c"*64
+        mount = {"Type":"bind","Source":str(gateway),"Destination":"/var/lib/reaper","RW":True}
+        def record(mounts, user="65532:65532", cid=container_id, image=IMAGE):
+            import json
+            return ("|".join([cid,"/"+ops.CONTAINER,image,immutable,ops.CONTAINER,"gateway","running",user,json.dumps(mounts)])+"\n").encode()
+        base=record([mount]); image_line=(immutable+"\n").encode()
+        with mock.patch.object(ops,"command",side_effect=[(0,image_line),(0,base),(0,b"1:11\n"),(0,base)]) as cmd:
+            self.assertTrue(ops.gateway_mount_writable(gateway, IMAGE, (1,11)))
+            self.assertEqual(cmd.call_args_list[2].args[0][2],container_id)
+        for name, response in (("readonly",record([dict(mount,RW=False)])),("wrong-source",record([dict(mount,Source="/wrong")])),("wrong-target",record([dict(mount,Destination="/wrong")])),("unexpected-mount",record([mount,mount])),("root-user",record([mount],user="0:0")),("wrong-image",record([mount],image="other"))):
+            with self.subTest(name=name), mock.patch.object(ops,"command",side_effect=[(0,image_line),(0,response)]):
+                self.assertFalse(ops.gateway_mount_writable(gateway, IMAGE, (1,11)))
+        for name, probe, after in (("wrong-inode",(0,b"1:12\n"),(0,base)),("denied",(1,b""),(0,base)),("changed-container",(0,b"1:11\n"),(0,record([mount],cid="d"*64)))):
+            with self.subTest(name=name), mock.patch.object(ops,"command",side_effect=[(0,image_line),(0,base),probe,after]):
+                self.assertFalse(ops.gateway_mount_writable(gateway, IMAGE, (1,11)))
+
     def test_missing_or_failed_metadata_is_unhealthy_and_closes_open_handles(self):
         for boundary in ("metadata", "opened", "descriptor", "capacity", "ancestry"):
             with self.subTest(boundary=boundary), self.fixture() as fixture:
@@ -230,7 +271,7 @@ class StorageCapacityTests(unittest.TestCase):
             self.assertEqual(encryptions, 1)
             self.assertIsNotNone(fixture.store.accepted())
             self.assertIsNone(fixture.store.pending())
-            capacity.assert_called_once_with(fixture.snapshot.parent, fixture.store.directory)
+            capacity.assert_called_once_with(fixture.snapshot.parent, fixture.store.directory, IMAGE)
             heartbeat = ops.parse_json(remote.calls[-1][2])
             self.assertEqual(set(heartbeat), {"version", "request_id", "observed_at", "healthy",
                 "checkpoint_id", "checkpoint_captured_at", "checkpoint_checked_at"})

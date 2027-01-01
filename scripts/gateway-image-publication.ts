@@ -105,7 +105,7 @@ export function validateImageScan(scan: unknown): string[] {
           !record(finding) || typeof finding.Severity !== "string" ||
           !["UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(finding.Severity)
         ) return ["Invalid image scan finding."];
-        if (field === "Secrets" || ["HIGH", "CRITICAL"].includes(finding.Severity)) {
+        if (field === "Secrets" || ["MEDIUM", "HIGH", "CRITICAL"].includes(finding.Severity)) {
           errors.push(field === "Secrets"
             ? "Every detected final-image secret must be rejected."
             : "Final-image high or critical findings cannot be suppressed.");

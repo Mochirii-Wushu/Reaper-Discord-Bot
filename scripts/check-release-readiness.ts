@@ -128,7 +128,7 @@ const manifest = json<PackageManifest>("package.json");
 if (
   manifest.packageManager !== "bun@1.3.14" ||
   manifest.engines?.bun !== "1.3.14" ||
-  manifest.engines?.node !== "22.23.4"
+  manifest.engines?.node !== "22.24.0"
 ) fail("Repository toolchains are not pinned to the reviewed versions.");
 for (
   const script of [
@@ -209,7 +209,7 @@ if (
   release.repository !== "Mochirii-Wushu/Reaper-Discord-Bot" ||
   release.entrypoint !== "dist/index.js" ||
   release.toolchain.bun !== "1.3.14" ||
-  release.toolchain.node !== "22.23.4" ||
+  release.toolchain.node !== "22.24.0" ||
   release.welcomeDmSha256 !== welcomeHash
 ) fail("Gateway release contract or approved welcome message drifted.");
 
@@ -289,9 +289,9 @@ const submitSource = read("src/submit.ts");
 const environmentSource = read(".env.example");
 const registrationSource = read("src/register-commands.ts");
 const expectedIndexSha256 =
-  "c6ac1506141387bcd53005e10624eaf3aabf77c6af31e2b5023137d29f4b8971";
+  "a2b70116a342e5f2efbb0e066b8e42bfed976a883b8b1b9bc3748fb10d05a095";
 const expectedRegistrationSha256 =
-  "a4d92870238c746bc4c6bae01acc2be1c95db6984a9f1db1a7cd7e75b3cabc1b";
+  "2754ad50950ad72fb7c37e436d45195c8ea5e57d6b0b97ee86aeced65aa24e21";
 
 function canonicalSourceSha256(value: string): string {
   const normalized = value.replaceAll("\r\n", "\n");
@@ -364,70 +364,17 @@ function exactRegistrationGate(registration: string): boolean {
     true,
     ts.ScriptKind.TS,
   );
-  let loadGalleryCalls = 0;
-  let loadConfigCalls = 0;
-  let configDeclarations = 0;
-  let exactConfigInitializers = 0;
-  let registrationCalls = 0;
-  let exactRegistrationCalls = 0;
-  for (const statement of source.statements) {
-    if (!ts.isVariableStatement(statement)) continue;
-    for (const declaration of statement.declarationList.declarations) {
-      if (
-        !ts.isIdentifier(declaration.name) || declaration.name.text !== "config"
-      ) {
-        continue;
-      }
-      configDeclarations += 1;
-      if (
-        declaration.initializer &&
-        ts.isCallExpression(declaration.initializer) &&
-        ts.isIdentifier(declaration.initializer.expression) &&
-        declaration.initializer.expression.text === "loadGalleryConfig" &&
-        declaration.initializer.arguments.length === 0
-      ) exactConfigInitializers += 1;
-    }
-  }
-  const visit = (node: ts.Node): void => {
-    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
-      if (
-        node.expression.text === "loadGalleryConfig" &&
-        node.arguments.length === 0
-      ) loadGalleryCalls += 1;
-      if (node.expression.text === "loadConfig") loadConfigCalls += 1;
-    }
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === "rest" &&
-      node.expression.name.text === "put"
-    ) {
-      registrationCalls += 1;
-      const route = node.arguments[0];
-      if (
-        node.arguments.length === 2 && route && ts.isCallExpression(route) &&
-        ts.isPropertyAccessExpression(route.expression) &&
-        ts.isIdentifier(route.expression.expression) &&
-        route.expression.expression.text === "Routes" &&
-        route.expression.name.text === "applicationGuildCommands" &&
-        route.arguments.length === 2 &&
-        ts.isPropertyAccessExpression(route.arguments[0]) &&
-        ts.isIdentifier(route.arguments[0].expression) &&
-        route.arguments[0].expression.text === "config" &&
-        route.arguments[0].name.text === "discordApplicationId" &&
-        ts.isPropertyAccessExpression(route.arguments[1]) &&
-        ts.isIdentifier(route.arguments[1].expression) &&
-        route.arguments[1].expression.text === "config" &&
-        route.arguments[1].name.text === "discordGuildId"
-      ) exactRegistrationCalls += 1;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return configDeclarations === 1 && exactConfigInitializers === 1 &&
-    loadGalleryCalls === 1 && loadConfigCalls === 0 &&
-    registrationCalls === 1 && exactRegistrationCalls === 1;
+  // The former bulk route is retired. Even a guarded provider call here
+  // would reintroduce a second command writer.
+  const only = source.statements[0];
+  return source.statements.length === 1 && ts.isThrowStatement(only) &&
+    ts.isNewExpression(only.expression) &&
+    ts.isIdentifier(only.expression.expression) &&
+    only.expression.expression.text === "Error" &&
+    only.expression.arguments?.length === 1 &&
+    ts.isStringLiteral(only.expression.arguments[0]) &&
+    only.expression.arguments[0].text ===
+      "Guild writes are disabled. Use the offline commands:diff review.";
 }
 
 function gatewayRollbackBindingValid(
@@ -536,7 +483,7 @@ const gatewayBindingHostiles = [
     configSource,
     submitSource,
     environmentSource,
-    registrationSource.replace("loadGalleryConfig()", "loadConfig()"),
+    `loadGalleryConfig();\n${registrationSource}`,
   ],
   [
     `${indexSource}\n(client as any).on("interaction" + "Create", async () => fetch("https://example.test"));\n`,
@@ -565,7 +512,7 @@ const gatewayBindingHostiles = [
     submitSource,
     environmentSource,
     registrationSource.replace(
-      "const config = loadGalleryConfig();",
+      "throw new Error",
       "if (false) loadGalleryConfig();\nconst config = { discordBotToken: process.env.DISCORD_BOT_TOKEN, discordApplicationId: process.env.DISCORD_APPLICATION_ID, discordGuildId: process.env.DISCORD_GUILD_ID };",
     ),
   ],

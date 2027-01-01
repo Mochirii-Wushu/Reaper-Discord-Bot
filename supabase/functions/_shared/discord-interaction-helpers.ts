@@ -359,6 +359,50 @@ export function booleanOption(data: JsonRecord, name: string): boolean {
   return option.type === OPTION_TYPE_BOOLEAN && option.value === true;
 }
 
+// Bind one command option to the exact Discord attachment before reading metadata.
+export function validGalleryCommand(
+  data: JsonRecord,
+  member: JsonRecord,
+): boolean {
+  const roles = member.roles;
+  const bot = asRecord(member.user).bot;
+  if (
+    data.type !== 1 || data.name !== "submit" ||
+    (member.pending !== undefined && member.pending !== false) ||
+    (bot !== undefined && bot !== false) ||
+    !Array.isArray(roles) || roles.length > 250 ||
+    new Set(roles).size !== roles.length ||
+    !roles.every((role) =>
+      typeof role === "string" && snowflake(role) === role
+    ) ||
+    !Array.isArray(data.options) || data.options.length > 4
+  ) return false;
+  const names = new Set<string>();
+  for (const option of data.options) {
+    const { name, type, value } = asRecord(option);
+    if (typeof name !== "string" || names.has(name)) return false;
+    names.add(name);
+    if (name === "image") {
+      const attachments = asRecord(asRecord(data.resolved).attachments);
+      if (
+        type !== OPTION_TYPE_ATTACHMENT || typeof value !== "string" ||
+        snowflake(value) !== value || asRecord(attachments[value]).id !== value
+      ) return false;
+    } else if (name === "share_to_instagram") {
+      if (type !== OPTION_TYPE_BOOLEAN || typeof value !== "boolean") {
+        return false;
+      }
+    } else if (name === "title" || name === "subtitle") {
+      if (
+        type !== OPTION_TYPE_STRING || typeof value !== "string" || !value ||
+        value !== value.trim() || /[\u0000-\u001f\u007f\ufeff]/u.test(value) ||
+        value.length > (name === "title" ? 80 : 300)
+      ) return false;
+    } else return false;
+  }
+  return names.has("image");
+}
+
 export function attachmentOption(data: JsonRecord, name: string): JsonRecord {
   const option = optionByName(data, name);
   if (option.type !== OPTION_TYPE_ATTACHMENT) return {};
@@ -385,9 +429,10 @@ export function successMessage(
   instagramOptIn: boolean,
   duplicate: boolean,
 ): string {
-  const status = duplicate
-    ? "That image is already in the moderation queue."
-    : "Image submitted to the moderation queue.";
+  if (duplicate) {
+    return "That image was already submitted. Your original sharing choice is unchanged.";
+  }
+  const status = "Image submitted to the moderation queue.";
   const instagram = instagramOptIn
     ? " Instagram sharing is enabled for moderator review after gallery approval."
     : " Instagram sharing is not enabled for this submission.";

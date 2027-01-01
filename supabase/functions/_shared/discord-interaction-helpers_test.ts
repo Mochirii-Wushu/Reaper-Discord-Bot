@@ -21,6 +21,7 @@ import {
   snowflake,
   stringOption,
   successMessage,
+  validGalleryCommand,
 } from "./discord-interaction-helpers.ts";
 
 Deno.test("Discord interaction helpers build ephemeral messages", async () => {
@@ -287,7 +288,7 @@ Deno.test("Discord interaction helpers normalize safe records and messages", () 
     "success message should mention enabled Instagram review",
   );
   assert(
-    successMessage(false, true).includes("already in the moderation queue"),
+    successMessage(false, true).includes("already submitted"),
     "duplicate message should mention existing queue item",
   );
 });
@@ -331,3 +332,76 @@ Deno.test("Discord interaction transport failures redact webhook credentials", a
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
+
+Deno.test("retry cannot report a different Instagram choice for an existing image", () => {
+  const duplicate = successMessage(true, true);
+  if (
+    duplicate !== successMessage(false, true) ||
+    !duplicate.includes("unchanged")
+  ) {
+    throw new Error(
+      "Duplicate response must preserve the original sharing choice",
+    );
+  }
+});
+
+Deno.test("Gallery command binds the exact image, roles, optional metadata and sharing choice", () => {
+  const id = "910000000000000001";
+  const member = { roles: [id, "910000000000000002"], user: { bot: false } };
+  const image = { name: "image", type: 11, value: id };
+  const title = { name: "title", type: 3, value: "A".repeat(80) };
+  const caption = { name: "subtitle", type: 3, value: "B".repeat(300) };
+  const share = { name: "share_to_instagram", type: 5, value: true };
+  const data = {
+    name: "submit",
+    type: 1,
+    options: [image],
+    resolved: { attachments: { [id]: { id } } },
+  };
+  assert(validGalleryCommand(data, member), "optional values may be omitted");
+  assert(
+    validGalleryCommand(
+      { ...data, options: [image, title, caption, share] },
+      member,
+    ),
+    "exact limits",
+  );
+  for (
+    const options of [
+      [],
+      [share],
+      [image, image],
+      [image, share, share],
+      [image, { ...share, value: "true" }],
+      [image, { ...share, name: "confirm" }],
+      [image, { ...title, value: title.value + "A" }],
+      [image, { ...caption, value: caption.value + "B" }],
+      [image, { ...title, value: "a\nb" }],
+      [image, { ...title, value: " trim" }],
+      [image, { ...title, type: 5 }],
+      [image, { ...caption, name: "caption" }],
+    ]
+  ) {
+    assert(
+      !validGalleryCommand({ ...data, options }, member),
+      "malformed option set",
+    );
+  }
+  assert(
+    !validGalleryCommand({
+      ...data,
+      resolved: { attachments: { [id]: { id: member.roles[1] } } },
+    }, member),
+    "mismatched attachment",
+  );
+  for (
+    const patch of [{ pending: true }, { user: { bot: true } }, {
+      roles: [id, id],
+    }, { roles: [1] }]
+  ) {
+    assert(
+      !validGalleryCommand(data, { ...member, ...patch }),
+      "invalid member",
+    );
+  }
+});

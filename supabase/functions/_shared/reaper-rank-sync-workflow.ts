@@ -25,20 +25,23 @@ type RankSyncDeps = {
     content: string,
   ): Promise<void>;
   expectedGuildId: string;
+  // Only a reviewed deployment can bind the new hierarchy for writes.
+  approvedHierarchy?: "eleven-ranks-v1";
   serviceAdminClient(purpose: string): SupabaseAdminClient;
 };
 
 const RANK_ROLES = [
   { name: "Guild Leader", tier: "senior", order: 1 },
   { name: "Vice Leader", tier: "senior", order: 2 },
-  { name: "Hall Leader", tier: "senior", order: 3 },
-  { name: "Dharmapala", tier: "middle", order: 4 },
-  { name: "Lotus Warden", tier: "middle", order: 5 },
+  { name: "Steward", tier: "senior", order: 3 },
+  { name: "Hall Leader", tier: "senior", order: 4 },
+  { name: "Dharmapāla", tier: "middle", order: 5 },
   { name: "Petal Keeper", tier: "middle", order: 6 },
-  { name: "Mochi Blossom", tier: "members", order: 7 },
-  { name: "Young Bamboo", tier: "members", order: 8 },
-  { name: "Softwind", tier: "members", order: 9 },
-  { name: "Rice Sprout", tier: "members", order: 10 },
+  { name: "Lotus Warden", tier: "middle", order: 7 },
+  { name: "Kitoko", tier: "middle", order: 8 },
+  { name: "Mōchī Blossom", tier: "members", order: 9 },
+  { name: "Young Bamboo", tier: "members", order: 10 },
+  { name: "Rice Sprout", tier: "members", order: 11 },
 ];
 
 function roleNameKey(value: unknown): string {
@@ -141,6 +144,14 @@ export async function processRankSync(
   const lines: string[] = [];
 
   try {
+    if (apply && deps.approvedHierarchy !== "eleven-ranks-v1") {
+      await deps.editOriginalInteractionResponse(
+        applicationId,
+        interactionToken,
+        "The new rank list is available for preview only.",
+      );
+      return;
+    }
     if (!Deno.env.get("DISCORD_BOT_TOKEN")) {
       await deps.editOriginalInteractionResponse(
         applicationId,

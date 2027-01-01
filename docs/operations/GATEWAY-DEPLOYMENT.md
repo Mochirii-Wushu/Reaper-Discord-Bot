@@ -107,14 +107,14 @@ The legacy DM-plus-forwarder activation example uses:
 ```text
 DISCORD_BOT_TOKEN
 DISCORD_GUILD_ID
-WELCOME_DM_ENABLED=true
+WELCOME_DM_ENABLED=false
 REAPER_PENDING_VERIFICATION_SYNC_ENABLED=true
 REAPER_PENDING_VERIFICATION_SYNC_URL
 REAPER_PENDING_VERIFICATION_SYNC_SECRET
 ```
 
 The approved target and shared secret must match the compatible Website writer.
-The source defaults remain forwarding-disabled, welcome-enabled, and Gallery
+The source defaults remain forwarding-disabled, welcome-disabled, and Gallery
 rollback-disabled. Activation requires explicit runtime `true` values and an
 approved test recipient. The image requires neither a Supabase service-role key
 nor Discord role-management/Administrator permissions. Keep the Developer

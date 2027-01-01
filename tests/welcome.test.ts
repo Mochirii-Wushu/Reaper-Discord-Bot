@@ -133,4 +133,14 @@ describe("sendWelcomeDm", () => {
 
     expect(result).toBe("dm_failed");
   });
+  test("logs outcomes without member identifiers or provider details", async () => {
+    const calls: unknown[][] = [];
+    const report = (...args: unknown[]) => calls.push(args);
+    const logger = { log: report, warn: report };
+    await sendWelcomeDm(member(), config, logger);
+    await sendWelcomeDm(member({ send: async () => {
+      throw Object.assign(new Error("private details"), { name: "private account" });
+    } }), config, logger);
+    expect(calls).toEqual([["welcome DM sent"], ["welcome DM failed"]]);
+  });
 });
