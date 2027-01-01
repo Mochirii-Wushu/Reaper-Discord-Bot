@@ -22,6 +22,19 @@ const requireText = (text, pattern, message) => {
 
 requireText(dockerfile, /^ARG BUN_IMAGE="oven\/bun:1\.3\.14-distroless@sha256:[0-9a-f]{64}"$/m, "Builder image must be versioned, distroless, and digest-pinned.");
 requireText(dockerfile, /^ARG NODE_IMAGE="gcr\.io\/distroless\/nodejs22-debian13:nonroot@sha256:[0-9a-f]{64}"$/m, "Runtime image must be supported, distroless, nonroot, and digest-pinned.");
+requireText(dockerfile, /^ARG LIBRARY_IMAGE="ubuntu:24\.04@sha256:[0-9a-f]{64}"$/m, "Noble extractor must be pinned.");
+requireText(dockerfile, /^FROM scratch AS runtime$/m, "Runtime must start empty.");
+if (contract.build?.libraryExtractor !== dockerfile.match(/^ARG LIBRARY_IMAGE="([^"]+)"$/m)?.[1]
+    || contract.build?.platforms?.join() !== "linux/amd64") errors.push("Library extractor or ABI drifted.");
+const lines = new Set(dockerfile.split(/\r?\n/));
+const packages = Object.entries(contract.build.runtimeLibraries);
+if (packages.length !== 3 || dockerfile.match(/^ADD /gm)?.length !== packages.length) errors.push("Unexpected runtime packages.");
+for (const [name, { version, sha256 }] of packages) {
+  const path = name === "libc6" ? "glibc" : "gcc-14";
+  const url = `https://security.ubuntu.com/ubuntu/pool/main/g/${path}/${name}_${version}_amd64.deb`;
+  if (!/^[0-9a-f]{64}$/.test(sha256) || !lines.has(`ADD --checksum=sha256:${sha256} ${url} /${name}.deb`)
+      || !lines.has(`COPY --from=libraries /packages/${name}/DEBIAN/control /var/lib/dpkg/status.d/${name}`)) errors.push(`Unverified runtime library ${name}.`);
+}
 requireText(dockerfile, /^# syntax=docker\/dockerfile:1\.18@sha256:[0-9a-f]{64}$/m, "Dockerfile frontend must be versioned and digest-pinned.");
 requireText(dockerfile, /^RUN \["\/usr\/local\/bin\/bun", "install", "--frozen-lockfile", "--production", "--ignore-scripts"\]$/m, "Production dependencies must use the frozen lockfile without lifecycle scripts.");
 requireText(dockerfile, /^RUN \["\/usr\/local\/bin\/bun", "node_modules\/typescript\/bin\/tsc", "-p", "tsconfig\.build\.json"\]$/m, "The distroless builder must invoke TypeScript directly without a package-script shell.");
@@ -45,7 +58,7 @@ if (/docker\s+(?:login|push)|build-push-action|packages:\s*write/i.test(workflow
 }
 requireText(workflow, /EXPECTED_SHA:\s*\$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/, "CI must bind validation to the exact pull-request head.");
 requireText(workflow, /test "\$\(git rev-parse HEAD\)" = "\$EXPECTED_SHA"/, "CI must reject checkout source drift.");
-requireText(workflow, /actions\/setup-node@820762786026740c76f36085b0efc47a31fe5020[\s\S]*?node-version:\s*"22\.23\.4"/, "CI must pin the reviewed Node runtime and immutable setup action.");
+requireText(workflow, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1[\s\S]*?node-version:\s*"22\.24\.0"/, "CI must pin the reviewed Node runtime and immutable setup action.");
 requireText(workflow, /^\s*- run: bun install --frozen-lockfile --ignore-scripts$/m, "CI must install the frozen graph without lifecycle scripts.");
 requireText(workflow, /bun run check:container/, "CI must inspect the built runtime image.");
 
@@ -69,7 +82,7 @@ if (contract.build?.runtimeImage !== dockerfile.match(/^ARG NODE_IMAGE="([^"]+)"
 if (contract.build?.dockerfileFrontend !== dockerfile.match(/^# syntax=([^\s]+)$/m)?.[1]) errors.push("Dockerfile frontend provenance drifted from Dockerfile.");
 if (contract.runtime?.workstationDependencyAllowed !== false) errors.push("Workstation independence must fail closed.");
 if (contract.runtime?.rootAllowed !== false || contract.runtime?.user !== "65532:65532") errors.push("Runtime privilege contract is invalid.");
-if (contract.build?.runtimeNodeVersion !== "22.23.4" || contract.build?.runtimeDistroless !== true) errors.push("Runtime version or distroless contract is invalid.");
+if (contract.build?.runtimeNodeVersion !== "22.24.0" || contract.build?.runtimeDistroless !== true) errors.push("Runtime version or distroless contract is invalid.");
 if (contract.build?.builderDistroless !== true || contract.build?.builderShellIncluded !== false) errors.push("Builder distroless or shell contract is invalid.");
 if (contract.build?.runtimeShellIncluded !== false || contract.build?.runtimePackageManagerIncluded !== false) errors.push("Runtime tool surface must fail closed.");
 if (contract.build?.runtimeImageSignatureRequired !== true) errors.push("Runtime image signature verification must be required.");
@@ -81,7 +94,7 @@ if (contract.dependencyAudit?.severityThreshold !== "high" || contract.dependenc
 if (contract.dependencyAudit?.rawJsonRequired !== true || JSON.stringify(contract.dependencyAudit?.exceptionMatchFields) !== JSON.stringify(["package", "advisoryUrl", "vulnerableVersions"])) {
   errors.push("Dependency audit exceptions must bind exact raw-report finding fields.");
 }
-if (packageJson.engines?.node !== "22.23.4" || packageJson.engines?.bun !== "1.3.14") errors.push("Runtime engines drifted from the reviewed toolchain.");
+if (packageJson.engines?.node !== "22.24.0" || packageJson.engines?.bun !== "1.3.14") errors.push("Runtime engines drifted from the reviewed toolchain.");
 if (packageJson.scripts?.start !== "node dist/index.js") errors.push("Package start command drifted from the developer runtime contract.");
 if (packageJson.scripts?.["audit:production"] !== "node scripts/audit-dependencies.mjs --scope=production") errors.push("Production dependency audit command drifted.");
 if (packageJson.scripts?.["audit:complete"] !== "node scripts/audit-dependencies.mjs --scope=complete") errors.push("Complete dependency audit command drifted.");

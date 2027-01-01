@@ -24,10 +24,6 @@ type WelcomeMemberLike = {
 export type WelcomeDmResult = "sent" | "disabled" | "ignored_guild" | "ignored_bot" | "dm_failed";
 type WelcomeLogger = Pick<Console, "log" | "warn">;
 
-function redactedSnowflake(value: string): string {
-  return value.length > 4 ? `...${value.slice(-4)}` : "[redacted]";
-}
-
 export async function sendWelcomeDm(
   member: WelcomeMemberLike,
   config: ReaperConfig,
@@ -42,17 +38,10 @@ export async function sendWelcomeDm(
       content: WELCOME_DM_MESSAGE,
       allowedMentions: { parse: [] },
     });
-    logger.log("welcome DM sent", {
-      guildId: redactedSnowflake(member.guild.id),
-      userId: redactedSnowflake(member.user.id),
-    });
+    logger.log("welcome DM sent");
     return "sent";
-  } catch (error) {
-    logger.warn("welcome DM failed", {
-      guildId: redactedSnowflake(member.guild.id),
-      userId: redactedSnowflake(member.user.id),
-      error: error instanceof Error ? error.name : "UnknownError",
-    });
+  } catch {
+    logger.warn("welcome DM failed");
     return "dm_failed";
   }
 }

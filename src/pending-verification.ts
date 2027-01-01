@@ -60,7 +60,7 @@ export function validateMemberSyncRequest(value: unknown): MemberSyncRequest {
   const body = object(JSON.parse(request.body));
   if (!body || JSON.stringify(body) !== request.body ||
     !exactKeys(body, ["request_id", "event_type", "guild_id", "discord_user_id", "roles", "gateway_sequence", "occurred_at"]) ||
-    body.request_id !== request.requestId || !["guildMemberAdd", "guildMemberUpdate"].includes(String(body.event_type)) ||
+    body.request_id !== request.requestId || (body.event_type !== "guildMemberAdd" && body.event_type !== "guildMemberUpdate") ||
     !discordId(body.guild_id) || !discordId(body.discord_user_id) ||
     !Array.isArray(body.roles) || body.roles.length > 250 || !body.roles.every(discordId) ||
     JSON.stringify(body.roles) !== JSON.stringify([...new Set(body.roles)].sort()) ||
@@ -194,8 +194,24 @@ export async function deliverMemberSyncRequest(
           "x-mochirii-reaper-member-sync-secret": config.pendingVerificationSyncSecret },
         ...(method === "POST" ? { body: request.body } : {}), redirect: "error", signal: controller.signal,
       });
-      if (response.redirected || (response.url && response.url !== target) ||
-        !/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(response.headers.get("Content-Type") || "")) {
+      if (response.redirected || (response.url && response.url !== target)) {
+        void response.body?.cancel().catch(() => undefined);
+        return null;
+      }
+      // Hand throttling back to the durable spool. Never sleep through a
+      // server cooldown or retry an uncertain write within this invocation.
+      const retry = response.headers.get("Retry-After");
+      if ((response.status === 429 || response.status === 503) && retry !== null) {
+        void response.body?.cancel().catch(() => undefined);
+        const date = Date.parse(retry);
+        const delay = /^\d+(?:\.\d+)?$/u.test(retry) ? Math.ceil(Number(retry) * 1000)
+          : Number.isFinite(date) && new Date(date).toUTCString() === retry ? Math.max(0, date - Date.now()) : NaN;
+        if (!Number.isSafeInteger(delay) || delay > 86_400_000) {
+          return { status: "retry_hold", result: null, retryAfterMs: null };
+        }
+        return { status: "throttled", result: null, retryAfterMs: Math.max(5000, delay) };
+      }
+      if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(response.headers.get("Content-Type") || "")) {
         void response.body?.cancel().catch(() => undefined);
         return null;
       }
@@ -210,7 +226,10 @@ export async function deliverMemberSyncRequest(
     let receipt = await readReceipt("GET");
     if (receipt?.status === "missing") receipt = await readReceipt("POST");
     if (receipt?.status === "completed" && receipt.result) return { status: "completed", result: receipt.result };
-    if (receipt && ["blocked", "rejected", "identity_conflict"].includes(receipt.status)) {
+    if (receipt?.status === "throttled") {
+      return { status: "pending", reason: "throttled", retryAfterMs: receipt.retryAfterMs! };
+    }
+    if (receipt && ["blocked", "rejected", "identity_conflict", "retry_hold"].includes(receipt.status)) {
       return { status: "blocked", reason: receipt.status };
     }
     if (attempt < config.pendingVerificationSyncMaxAttempts) {

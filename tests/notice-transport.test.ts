@@ -59,6 +59,18 @@ describe("community notice one-shot transport", () => {
       () => response(null),
     ]) await expect(sender((async () => make()) as NoticeFetch)(ids.galleryChannel, content, nonce)).rejects.toThrow();
   });
+  test("rejects duplicate acknowledgement keys and never blocks on cancellation", async () => {
+    for (const key of ["id", "\\u0069d"]) {
+      const body = JSON.stringify(acknowledgement).replace("{", `{"${key}":"0",`);
+      await expect(sender(async () => new Response(body, { headers: { "content-type": "application/json" } }))(
+        ids.galleryChannel, content, nonce,
+      )).rejects.toThrow();
+    }
+    const stalled = sender(async () => new Response(new ReadableStream({
+      cancel() { return new Promise(() => undefined); },
+    }), { status: 429 }));
+    await expect(stalled(ids.galleryChannel, content, nonce)).rejects.toThrow("reconciliation");
+  });
   test("rejects invalid dispatch inputs before network", async () => {
     let count = 0;
     const request = (async () => { count++; return response(acknowledgement); }) as NoticeFetch;

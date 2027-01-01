@@ -1,4 +1,4 @@
-import { Client, Events, GatewayIntentBits, PermissionFlagsBits } from "discord.js";
+import { Client, Events, GatewayIntentBits, PermissionFlagsBits, Status } from "discord.js";
 import { loadConfig, loadCommunityNoticeConfig } from "./config.js";
 import { memberRolesChanged } from "./pending-verification.js";
 import { MemberSyncForwarder } from "./member-forwarder.js";
@@ -14,7 +14,7 @@ import { GatewayGoodbyes } from "./gateway-goodbyes.js";
 const config = loadConfig();
 const noticeConfig = loadCommunityNoticeConfig();
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers] });
-const health = createRuntimeHealthReporter();
+const health = createRuntimeHealthReporter(process.env, gatewayReady);
 let shuttingDown = false;
 let forwardingFault = false;
 let noticeFault = false;
@@ -33,6 +33,7 @@ const notices = noticeConfig.welcomeChannelId || noticeConfig.spotlightChannelId
     }
     const permissions = channel.permissionsFor(client.user);
     return { id: channel.id, guildId: channel.guild.id, type: channel.type,
+      canAttach: permissions?.has(PermissionFlagsBits.AttachFiles) === true,
       canView: permissions?.has(PermissionFlagsBits.ViewChannel) === true,
       canSend: permissions?.has(PermissionFlagsBits.SendMessages) === true };
   },
@@ -61,8 +62,20 @@ function trackNotice(task: () => Promise<void>): void {
   noticeTasks.add(pending);
 }
 
+// The client can stay ready while one shard reconnects or its guild is
+// unavailable. The SDK updates lastPingTimestamp on acknowledgement.
+function gatewayReady(): boolean {
+  if (shuttingDown || !client.isReady() || !client.guilds.cache.get(config.discordGuildId)?.available ||
+      !client.ws.shards.size) return false;
+  const now = Date.now();
+  return client.ws.shards.every((shard) => {
+    const observed = shard.lastPingTimestamp === -1 ? client.readyTimestamp : shard.lastPingTimestamp;
+    return shard.status === Status.Ready && observed !== null && now >= observed && now - observed <= 90_000;
+  });
+}
+
 function reconcileSpotlight(): void {
-  if (!client.isReady() || noticeTasks.size || Date.now() - lastSpotlightCheck < 60_000) return;
+  if (!noticeConfig.spotlightChannelId || !gatewayReady() || noticeTasks.size || Date.now() - lastSpotlightCheck < 60_000) return;
   lastSpotlightCheck = Date.now();
   trackNotice(async () => { await notices?.checkSpotlight(); });
 }
@@ -78,15 +91,19 @@ checkpoints = new CheckpointExporter({ path: process.env.REAPER_CHECKPOINT_PATH,
 });
 
 function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : "UnknownError";
+  if (error instanceof TypeError) return "TypeError";
+  if (error instanceof RangeError) return "RangeError";
+  return error instanceof Error ? "Error" : "UnknownError";
 }
 
 function publishHealth(status: GatewayHealthStatus): void {
-  void health.publish((forwardingFault || noticeFault) && status === "ready" ? "error" : status).catch((error) => {
-    console.error("gateway readiness write failed", { error: errorName(error) });
-    client.destroy();
-    process.exitCode = 1;
-  });
+  if (shuttingDown) return;
+  void health.publish((forwardingFault || noticeFault) && status === "ready" ? "error" : status).catch(readinessFailed);
+}
+
+function readinessFailed(error: unknown): void {
+  console.error("gateway readiness write failed", { error: errorName(error) });
+  void shutdown(1);
 }
 
 async function shutdown(exitCode: number): Promise<void> {
@@ -96,20 +113,25 @@ async function shutdown(exitCode: number): Promise<void> {
   forwarder.stop();
   notices?.stop();
   clearInterval(heartbeat);
+  const stopping = health.publish("shutting_down").catch(() => {
+    console.error("gateway readiness shutdown write failed");
+    exitCode = 1;
+  });
   try {
     await Promise.allSettled([...noticeTasks]);
     if (checkpoints && !await checkpoints.close()) {
       console.warn("gateway checkpoint shutdown grace expired; preserve recovery evidence");
       exitCode = 1;
     }
-    await health.publish("shutting_down");
+    await stopping;
   } catch (error) {
-    console.error("gateway readiness shutdown write failed", {
+    console.error("gateway shutdown failed", {
       error: errorName(error),
     });
     exitCode = 1;
   } finally {
-    client.destroy();
+    try { await client.destroy(); }
+    catch { console.error("gateway client close failed"); exitCode = 1; }
     process.exitCode = exitCode;
   }
 }
@@ -121,17 +143,12 @@ await checkpoints.request();
 const heartbeat = setInterval(() => {
   reconcileSpotlight();
   void checkpoints?.due();
-  void health.heartbeat().catch((error) => {
-    console.error("gateway readiness heartbeat write failed", {
-      error: errorName(error),
-    });
-    client.destroy();
-    process.exitCode = 1;
-  });
+  void health.heartbeat().catch(readinessFailed);
 }, health.heartbeatMs);
 heartbeat.unref();
 
 client.once(Events.ClientReady, () => {
+  if (shuttingDown) return;
   releaseNoticeReadiness();
   forwarder.start();
   publishHealth("ready");
@@ -143,14 +160,9 @@ client.on(Events.ShardReconnecting, () => publishHealth("reconnecting"));
 client.on(Events.ShardDisconnect, () => publishHealth("disconnected"));
 client.on(Events.ShardReady, () => { publishHealth("ready"); reconcileSpotlight(); });
 client.on(Events.ShardResume, () => {
+  if (shuttingDown) return;
   reconcileSpotlight();
-  void (forwardingFault || noticeFault ? health.publish("error") : health.resumed()).catch((error) => {
-    console.error("gateway readiness resume write failed", {
-      error: errorName(error),
-    });
-    client.destroy();
-    process.exitCode = 1;
-  });
+  void (forwardingFault || noticeFault ? health.publish("error") : health.resumed()).catch(readinessFailed);
 });
 client.on(Events.ShardError, (error) => {
   console.error("gateway shard error", { error: errorName(error) });
@@ -170,6 +182,7 @@ process.once("SIGINT", () => void shutdown(0));
 process.once("SIGTERM", () => void shutdown(0));
 
 client.on(Events.GuildMemberAdd, async (member) => {
+  if (shuttingDown) return;
   trackNotice(async () => { await notices?.welcome(member); });
   const results = await Promise.allSettled([
     sendWelcomeDm(member, config),
@@ -200,7 +213,7 @@ client.on(Events.Raw, (packet, shardId) => {
 });
 
 client.on(Events.GuildMemberUpdate, async (before, after) => {
-  if (!memberRolesChanged(before, after)) return;
+  if (shuttingDown || !memberRolesChanged(before, after)) return;
   try { await forwarder.enqueue(after, "guildMemberUpdate"); }
   catch { console.warn("guild member update forwarding admission failed"); }
 });
@@ -212,7 +225,7 @@ client.on(
 
 try {
   await client.login(config.discordBotToken);
-} catch (error) {
-  await health.publish("error");
-  throw error;
+} catch {
+  console.error("gateway login failed");
+  await shutdown(1);
 }

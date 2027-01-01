@@ -179,6 +179,8 @@ Deno.test("gallery authorization context rejects every hostile contract vector",
     }
   }
 });
+await import("./review-interactions_test.ts");
+await import("./scheduled-advance_test.ts");
 
 Deno.test("gallery runtime requires exactly two unique required roles", () => {
   const original = Deno.env.get("DISCORD_REQUIRED_ROLE_IDS");

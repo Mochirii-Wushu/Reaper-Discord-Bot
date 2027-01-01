@@ -17,20 +17,26 @@ poll. Their activation remains separate from source or image publication.
 
 ## Reproducible build contract
 
-`Dockerfile` uses exact digests for its Dockerfile frontend, the
-multi-architecture distroless Bun 1.3.14 builder, and the nonroot distroless Node.js
-22.23.4 Debian 13 runtime. The build installs the committed lockfile twice: once with
-development dependencies for TypeScript compilation and once with production
-dependencies only for the runtime. Lifecycle scripts are disabled, and every
-builder command uses Bun's absolute executable with JSON-form `RUN`; no build
-stage contains a shell. The final
-image contains only the distroless runtime, `dist`, production `node_modules`,
-and `package.json`; it has no shell or package manager.
+The Linux amd64 build pins the Dockerfile frontend, the distroless Bun builder,
+the signed Node binary source and the Ubuntu 24.04 extractor by digest. Bun
+installs the frozen development and production graphs separately with lifecycle
+scripts disabled. The extractor uses only JSON-form dpkg-deb invocations.
+It extracts files without running maintainer scripts. The final stage starts
+from scratch with the verified Node executable, static account data, selected
+Noble libraries, package metadata, licenses and the production application.
+It has no shell or package manager. Node uses its bundled root certificates.
+
+Before changing a digest, verify the Noble security InRelease signature with
+the Ubuntu archive keyring, match the amd64 Packages index hash and compare
+the three package checksums. Verify the official Node release signature, Linux
+x64 archive checksum and extracted binary hash. Record them in the artifact
+contract. Recheck the signed distroless source, ABI, notices and full final
+image scan. Missing historical packages require new verified pins.
 
 An operator may build locally without publishing:
 
 ```sh
-docker build \
+docker build --platform linux/amd64 \
   --build-arg BUILD_DATE="$(git show -s --format=%cI HEAD)" \
   --build-arg VERSION="$(node -p \"require('./package.json').version\")" \
   --build-arg VCS_REF="$(git rev-parse HEAD)" \

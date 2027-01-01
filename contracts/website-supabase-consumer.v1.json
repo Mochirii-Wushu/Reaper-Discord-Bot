@@ -18,6 +18,8 @@
     "vote_reminder_sends"
   ],
   "databaseFunctions": [
+    "reaper_claim_event_advance",
+    "reaper_finish_event_advance",
     "spinner_authorize_media_manifest",
     "spinner_bind_media_capability",
     "spinner_claim_discord_outbox",

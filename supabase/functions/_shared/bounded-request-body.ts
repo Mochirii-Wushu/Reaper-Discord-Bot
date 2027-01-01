@@ -23,6 +23,7 @@ async function cancelQuietly(
 export async function readBoundedUtf8RequestBody(
   request: Request,
   maxBytes: number,
+  timeoutMs = 5_000,
 ): Promise<BoundedUtf8BodyResult> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
     throw new RangeError("maxBytes must be a positive safe integer.");
@@ -53,21 +54,29 @@ export async function readBoundedUtf8RequestBody(
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error("Read deadline exceeded")),
+      timeoutMs,
+    );
+  });
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      const { done, value } = await Promise.race([reader.read(), deadline]);
       if (done) break;
-      if (totalBytes + value.byteLength > maxBytes) {
-        await cancelQuietly(reader);
+      if (!value.byteLength || totalBytes + value.byteLength > maxBytes) {
+        void cancelQuietly(reader);
         return { ok: false, reason: "too-large", status: 413 };
       }
       totalBytes += value.byteLength;
       chunks.push(value);
     }
   } catch {
-    await cancelQuietly(reader);
+    void cancelQuietly(reader);
     return { ok: false, reason: "read-failed", status: 400 };
   } finally {
+    clearTimeout(timer);
     reader.releaseLock();
   }
 

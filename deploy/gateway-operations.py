@@ -320,7 +320,46 @@ def readiness(image: str, latch: Path) -> bool:
         return False
 
 
-def storage_capacity(gateway: Path, operations: Path) -> bool:
+def gateway_mount_writable(gateway: Path, image: str, identity: tuple[int, int]) -> bool:
+    """Prove access in the exact worker namespace, not the observer's read-only view."""
+    try:
+        require(IMAGE.fullmatch(image) is not None)
+        code, expected = command(["/usr/bin/docker", "image", "inspect", "--format", "{{.Id}}", image])
+        require(code == 0 and re.fullmatch(rb"sha256:[0-9a-f]{64}\n", expected) is not None)
+        template = ('{{.Id}}|{{.Name}}|{{.Config.Image}}|{{.Image}}|'
+                    '{{index .Config.Labels "com.docker.compose.project"}}|'
+                    '{{index .Config.Labels "com.docker.compose.service"}}|'
+                    '{{.State.Status}}|{{.Config.User}}|{{json .Mounts}}')
+        args = ["/usr/bin/docker", "inspect", "--type", "container", "--format", template, CONTAINER]
+        code, inspected = command(args)
+        require(code == 0)
+        fields = inspected.decode("utf-8").rstrip("\n").split("|", 8)
+        require(len(fields) == 9 and re.fullmatch(r"[0-9a-f]{64}", fields[0]) is not None and
+                fields[1:8] == ["/" + CONTAINER, image, expected.decode("ascii").strip(), CONTAINER,
+                                "gateway", "running", "65532:65532"])
+        mounts = json.loads(fields[8])
+        require(type(mounts) is list and len(mounts) == 1)
+        mount = mounts[0]
+        require(type(mount) is dict and mount.get("Type") == "bind" and mount.get("Source") == str(gateway)
+                and mount.get("Destination") == "/var/lib/reaper" and mount.get("RW") is True)
+        # W_OK checks the actual worker mount and permissions without a write.
+        # Bind proof to the open host directory's device and inode.
+        probe = ('const fs=require("node:fs");const p="/var/lib/reaper";'
+                 'const s=fs.lstatSync(p,{bigint:true});'
+                 'if(process.getuid()!==65532||process.getgid()!==65532||!s.isDirectory()||'
+                 's.isSymbolicLink()||s.uid!==65532n||s.gid!==65532n)process.exit(1);'
+                 'fs.accessSync(p,fs.constants.W_OK|fs.constants.X_OK);'
+                 'process.stdout.write(s.dev.toString()+":"+s.ino.toString()+"\\n");')
+        code, observed = command(["/usr/bin/docker", "exec", fields[0], "/nodejs/bin/node", "-e", probe])
+        require(code == 0 and observed == f"{identity[0]}:{identity[1]}\n".encode("ascii"))
+        # Recheck exact container and mount identity after the capability check.
+        code, current = command(args)
+        return code == 0 and current == inspected
+    except (Unavailable, OSError, ValueError, TypeError, subprocess.SubprocessError):
+        return False
+
+
+def storage_capacity(gateway: Path, operations: Path, image: str | None = None) -> bool:
     """Observe private directory metadata only; reserves are not disk quotas."""
     try:
         for path, owner in ((gateway, 65532), (operations, 0)):
@@ -343,8 +382,16 @@ def storage_capacity(gateway: Path, operations: Path) -> bool:
                           volume.f_files, volume.f_ffree, volume.f_favail, volume.f_flag)
                 require(all(type(value) is int and value >= 0 for value in counts) and
                         volume.f_frsize > 0 and 0 <= volume.f_bavail <= volume.f_bfree <= volume.f_blocks and
-                        0 <= volume.f_favail <= volume.f_ffree <= volume.f_files and
-                        not volume.f_flag & getattr(os, "ST_RDONLY", 1))
+                        0 <= volume.f_favail <= volume.f_ffree <= volume.f_files)
+                if volume.f_flag & getattr(os, "ST_RDONLY", 1):
+                    # ProtectSystem=strict intentionally makes the worker bind read-only here.
+                    # Require proof from the pinned worker itself; never relax the observer's sandbox.
+                    require(path == gateway and image is not None and
+                            gateway_mount_writable(gateway, image, (opened.st_dev, opened.st_ino)))
+                    final = os.fstat(descriptor)
+                    final_path = path.lstat()
+                    require(all((info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid) == identity
+                                for info in (final, final_path)))
                 require(volume.f_bavail * volume.f_frsize > MIN_AVAILABLE_BYTES and
                         volume.f_favail > MIN_AVAILABLE_INODES)
             finally:
@@ -514,7 +561,7 @@ def run_once(config: Config, store: Store, remote: Remote, snapshot_path: Path, 
              age_path: Path, latch: Path, now: float | None = None) -> bool:
     observed = time.time() if now is None else now
     healthy = readiness(config.image, latch)
-    capacity = storage_capacity(snapshot_path.parent, store.directory)
+    capacity = storage_capacity(snapshot_path.parent, store.directory, config.image)
     healthy = healthy and capacity
     checkpoint_id = captured_at = checked_at = None
     if config.backup_required:

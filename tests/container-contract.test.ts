@@ -22,7 +22,7 @@ describe("Gateway OCI artifact", () => {
     expect(contract.build).toMatchObject({
       builderDistroless: true,
       builderShellIncluded: false,
-      runtimeNodeVersion: "22.23.4",
+      runtimeNodeVersion: "22.24.0",
       runtimeDistroless: true,
       runtimeShellIncluded: false,
       runtimePackageManagerIncluded: false,
@@ -37,6 +37,23 @@ describe("Gateway OCI artifact", () => {
     expect(readme).toMatch(/^\s*bun install --frozen-lockfile --ignore-scripts\s*$/m);
     expect(readme).not.toMatch(/^\s*bun install(?! --frozen-lockfile --ignore-scripts\s*$).*$/m);
     expect(dockerfile).not.toMatch(/^EXPOSE\b/m);
+  });
+
+  test("ships the signed Node binary and only pinned Noble runtime packages", () => {
+    const runtime = dockerfile.split("FROM scratch AS runtime")[1];
+    expect(contract.build.platforms).toEqual(["linux/amd64"]);
+    expect(contract.build.runtimeNodeSha256).toBe("72e21d4997cdf1d1b4046a02d2d8556a5efae6d1d734d077674bc6b1e83a117e");
+    expect(contract.build.runtimeLibraries.libc6.version).toBe("2.39-0ubuntu8.14");
+    expect(Object.keys(contract.build.runtimeLibraries)).toEqual(["libc6", "libgcc-s1", "libstdc++6"]);
+    expect(dockerfile).toContain(`ARG LIBRARY_IMAGE="${contract.build.libraryExtractor}"`);
+    expect(runtime.match(/^COPY --from=node-source .+$/gm)).toEqual([
+      "COPY --from=node-source /nodejs/bin/node /nodejs/bin/node",
+      "COPY --from=node-source /nodejs/LICENSE /nodejs/LICENSE",
+      "COPY --from=node-source /etc/passwd /etc/group /etc/",
+    ]);
+    expect(runtime).not.toMatch(/^RUN |^ADD |^FROM /m);
+    expect(runtime.match(/^COPY --from=libraries .*DEBIAN\/control /gm)).toHaveLength(3);
+    expect(dockerfile.match(/^ADD --checksum=sha256:[0-9a-f]{64} https:\/\/security\.ubuntu\.com\//gm)).toHaveLength(3);
   });
 
   test("keeps secrets and provider operations outside the build", () => {

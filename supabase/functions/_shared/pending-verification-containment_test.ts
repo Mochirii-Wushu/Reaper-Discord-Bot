@@ -4,6 +4,7 @@ import {
   buildPendingContainmentPlan,
   DEFAULT_PENDING_CONTAINMENT_CONFIG,
   desiredPendingChange,
+  hasChannelCoverage,
   isPendingVerificationTarget,
   type JsonRecord,
   logPendingContainmentSync,
@@ -441,6 +442,7 @@ function containmentPlan(
   changes: PendingContainmentChange[],
 ): PendingContainmentPlan {
   return {
+    coverageVerified: true,
     targetUserIds: [pendingUserId],
     allowedChannelIds: [...config.allowedChannelIds],
     channelsChecked: changes.length,
@@ -513,3 +515,63 @@ function assertEquals(actual: unknown, expected: unknown): void {
     );
   }
 }
+
+Deno.test("coverage requires the exact independent guild inventory, including unseen channels", () => {
+  const ids = Array.from(
+    { length: 94 },
+    (_, i) => String(91111111111111111n + BigInt(i)),
+  );
+  const guildId = "81111111111111111";
+  const scope = {
+    ...config,
+    guildId,
+    allowedChannelIds: ids.slice(0, 2),
+    inventory: { guildId, channels: ids },
+  };
+  const rows = ids.map((id) => ({
+    id,
+    guild_id: guildId,
+    permission_overwrites: [],
+  }));
+  assert(hasChannelCoverage([...rows].reverse(), scope));
+  assert(!hasChannelCoverage(rows.slice(0, 41), scope));
+  assert(!hasChannelCoverage(rows, { ...scope, inventory: undefined }));
+  assert(!hasChannelCoverage([...rows.slice(1), rows[1]], scope));
+  assert(
+    !hasChannelCoverage([
+      { ...rows[0], id: "97777777777777777" },
+      ...rows.slice(1),
+    ], scope),
+  );
+  assert(
+    !hasChannelCoverage([
+      { ...rows[0], guild_id: "82222222222222222" },
+      ...rows.slice(1),
+    ], scope),
+  );
+  assert(
+    !hasChannelCoverage([
+      { id: rows[0].id, guild_id: guildId },
+      ...rows.slice(1),
+    ], scope),
+  );
+});
+
+Deno.test("incomplete coverage holds both registry and provider writes", async () => {
+  const events: string[] = [];
+  const plan = containmentPlan([activeChange("91111111111111111")]);
+  plan.coverageVerified = false;
+  try {
+    await applyPendingContainmentPlan(writeAdmin(events), plan, () => {
+      events.push("discord");
+      return Promise.resolve();
+    }, config);
+  } catch (error) {
+    assert(
+      error instanceof Error && error.message.startsWith("Containment held."),
+    );
+    assertEquals(events, []);
+    return;
+  }
+  throw new Error("Incomplete coverage allowed.");
+});

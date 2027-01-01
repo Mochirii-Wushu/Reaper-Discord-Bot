@@ -1,3 +1,4 @@
+import { spotlightAttachment, type SpotlightAdapter, type SpotlightAttachment } from "./spotlight-delivery.js";
 import { createHash } from "node:crypto";
 import { escapeMarkdown } from "discord.js";
 import { canonicalDiscordIdentifier } from "./gallery-ingest-auth.js";
@@ -10,6 +11,7 @@ type NoticeChannel = {
   type: number;
   canView: boolean;
   canSend: boolean;
+  canAttach?: boolean;
 };
 
 export type CommunityNoticesOptions = {
@@ -19,7 +21,8 @@ export type CommunityNoticesOptions = {
   spotlightUrl: string | null;
   journal: Pick<NoticeJournal, "initialize" | "deliver">;
   resolveChannel: (id: string) => Promise<NoticeChannel>;
-  send: (channelId: string, content: string, nonce: string) => Promise<{ id: string; channelId: string }>;
+  spotlightAdapter?: SpotlightAdapter;
+  send: (channelId: string, content: string, nonce: string, attachment?: SpotlightAttachment) => Promise<{ id: string; channelId: string }>;
   fetch?: NoticeFetch;
   clock?: () => number;
   onFault?: () => void;
@@ -119,7 +122,12 @@ export async function readNoticeJsonResponse(
     }
     text += decoder.decode();
     signal?.throwIfAborted();
-    return JSON.parse(text) as unknown;
+    const value: unknown = JSON.parse(text);
+    // Parsing collapses duplicate keys, even if one key used a Unicode escape.
+    // Count member separators outside strings on both sides of the round trip.
+    const members = (source: string) => source.replace(/"(?:[^"\\]|\\.)*"/gu, "").split(":").length;
+    if (members(text) !== members(JSON.stringify(value))) throw new Error(FAILURE);
+    return value;
   } catch {
     void reader.cancel().catch(() => undefined);
     throw new Error(FAILURE);
@@ -165,15 +173,25 @@ export class CommunityNotices {
     } catch { this.#fail(); }
   }
 
-  async #deliver(key: string, channelId: string, content: string, currentMonth?: string): Promise<void> {
+  async #deliver(key: string, channelId: string, content: string, currentMonth?: string, winner?: string): Promise<void> {
     const channel = await this.#options.resolveChannel(channelId);
     if (this.#stopped) return;
     if (currentMonth && currentMonth !== monthFor((this.#options.clock || Date.now)())) return;
     if (!channel || channel.id !== channelId || channel.guildId !== this.#options.guildId ||
       ![0, 5].includes(channel.type) || channel.canView !== true || channel.canSend !== true) throw new Error(FAILURE);
+    const adapter = this.#options.spotlightAdapter;
+    if (adapter && currentMonth && channel.canAttach !== true) throw new Error(FAILURE);
     await this.#options.journal.deliver(key, channelId, content, async (nonce) => {
       // Shutdown blocks new admission above; an already admitted journal task
       // must drain so a normal stop cannot strand an unsent durable intent.
+      // Keep the original content hash and monthly key. A sent receipt
+      // never enters this callback, even after artwork changes.
+      if (adapter && currentMonth && winner) {
+        const clock = this.#options.clock ?? Date.now;
+        const attachment = await spotlightAttachment(adapter, this.#options.guildId, currentMonth, winner, clock);
+        if (currentMonth !== monthFor(clock())) throw new Error(FAILURE);
+        return this.#options.send(channelId, content, nonce, attachment);
+      }
       return this.#options.send(channelId, content, nonce);
     }, currentMonth ? () => currentMonth === monthFor((this.#options.clock || Date.now)()) : undefined);
   }
@@ -242,7 +260,7 @@ export class CommunityNotices {
       if (typeof name !== "string" || !name || name.length > 120 || name !== name.trim() ||
         name.replace(/\s+/gu, " ") !== name || UNSAFE_NAME.test(name) || /[\ud800-\udfff]/u.test(name)) throw new Error(FAILURE);
       const content = `Mōchirīī Member Spotlight · ${month.slice(0, 7)}\n\n${escapeMarkdown(name)}\n\nThank you for being part of Mōchirīī.`;
-      await this.#deliver(`spotlight:${month}`, this.#options.spotlightChannelId!, content, month);
+      await this.#deliver(`spotlight:${month}`, this.#options.spotlightChannelId!, content, month, name);
     } catch {
       if (!this.#stopped) this.#fail();
     }
